@@ -33,7 +33,7 @@ the server where the policy is missing.
   - the plug-in writes its discovery file to `%LOCALAPPDATA%\Bimwright\nwd-mcp-eip`, and the server keeps its data
     there too, so EIP's server only ever finds EIP's plug-in.
 
-## Building the EIP package (Navisworks Manage 2027)
+## Building the EIP package (Navisworks Manage 2022–2027)
 
 The plug-ins build against the `Speckle.Navisworks.API` NuGet package (no Navisworks needed); every year targets
 .NET Framework 4.8.
@@ -44,7 +44,9 @@ dotnet build src/plugin-navis27/Bimwright.Nwd.Plugin.Navis27.csproj -c Release
 python -I eip/make_eip_package.py out/server out/nwd-mcp-2.5.2-eip.zip 2027=src/plugin-navis27/bin/Release/net48
 ```
 
-Add more `<year>=<plugin output>` pairs to package other years (2022–2027); only 2027 has been checked live.
+The EIP package carries every year, 2022–2027 (nwd-mcp 2.5.5 on EIP's dev server): build each `plugin-navisNN` project the
+same way and pass one `<year>=<plugin output>` pair per year. Each year's DLLs go to `Contents/<year>/`, with one NAVMAN
+block per year (`Nw19`–`Nw24`). Only 2027 has run live in Navisworks; upstream has run 2025.
 
 The package:
 - `eip-mcp.json` starts `server/Bimwright.Nwd.Server.exe` over stdio, with `BIMWRIGHT_NWD_NO_UPDATE_CHECK=1` and
