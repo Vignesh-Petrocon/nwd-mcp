@@ -24,7 +24,7 @@ public static class PluginSettings
     public static string DefaultFilePath =>
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Bimwright", "nwd-mcp", "nwdmcp.config.json");
+            "Bimwright", EipIdentity.DataFolder, "nwdmcp.config.json"); // EIP fork: its own folder
 
     private static string FilePath
     {

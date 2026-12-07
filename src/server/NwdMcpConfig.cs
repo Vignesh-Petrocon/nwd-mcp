@@ -35,7 +35,7 @@ public sealed class NwdMcpConfig
     private static string DataDirectory => Path.Combine(
         Environment.GetEnvironmentVariable("LOCALAPPDATA") is { Length: > 0 } root
             ? root : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Bimwright", "nwd-mcp");
+        "Bimwright", Bimwright.Nwd.Shared.EipIdentity.DataFolder); // EIP fork: finds only the EIP build's plug-in
     public string DescriptorDirectory { get; set; } = DataDirectory;
     public string BakeDirectory { get; set; } = Path.Combine(DataDirectory, "baked");
     /// <summary>Saved agent reports (nwd_report_task_result, family contract FC-RPT-04).</summary>

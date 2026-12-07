@@ -2,9 +2,9 @@ using Autodesk.Navisworks.Api.Plugins;
 
 namespace Bimwright.Nwd.Shared.Plugin;
 
-[Plugin("Bimwright.Nwd.Ribbon", "BMWR", DisplayName = "Bimwright", ToolTip = "Activity toast for nwd-mcp")]
+[Plugin("EIP.NwdMcp.Ribbon", EipIdentity.DeveloperId, DisplayName = "nwd-mcp (EIP)", ToolTip = "Activity toast for nwd-mcp (EIP build)")]
 [RibbonLayout("NwdRibbon.xaml")]
-[RibbonTab("ID_Bimwright_Nwd_Tab", DisplayName = "Bimwright", LoadForCanExecute = true)]
+[RibbonTab("ID_Bimwright_Nwd_Tab", DisplayName = "nwd-mcp (EIP)", LoadForCanExecute = true)]
 [Command("ID_Bimwright_Nwd_Toasts", DisplayName = "Toasts", CanToggle = true,
     CallCanExecute = CallCanExecute.Always, LoadForCanExecute = true,
     ToolTip = "Show or hide activity toasts")]

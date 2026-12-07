@@ -13,7 +13,7 @@ namespace Bimwright.Nwd.Tests;
 public sealed class ToolRecordTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "nwd-record-" + Guid.NewGuid().ToString("N"));
-    private string DataDirectory => Path.Combine(_root, "Bimwright", "nwd-mcp");
+    private string DataDirectory => Path.Combine(_root, "Bimwright", Bimwright.Nwd.Shared.EipIdentity.DataFolder); // EIP fork: its own folder
 
     public ToolRecordTests()
     {

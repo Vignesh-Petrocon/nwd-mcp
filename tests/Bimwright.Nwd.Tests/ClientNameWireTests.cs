@@ -33,7 +33,7 @@ public sealed class ClientNameWireTests : IDisposable
     public async Task Gateway_sends_the_stdio_client_name_to_the_plugin_on_every_command()
     {
         using var plugin = new FakePlugin();
-        var data = Path.Combine(_root, "Bimwright", "nwd-mcp");
+        var data = Path.Combine(_root, "Bimwright", Bimwright.Nwd.Shared.EipIdentity.DataFolder); // EIP fork: its own folder
         Directory.CreateDirectory(data);
         File.Copy(Path.Combine(plugin.Config.DescriptorDirectory, plugin.TargetId + ".json"),
             Path.Combine(data, plugin.TargetId + ".json"));

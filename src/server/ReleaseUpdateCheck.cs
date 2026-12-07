@@ -32,9 +32,12 @@ internal sealed class ReleaseUpdateCheck
     /// <summary>EIP fork: when set, no request leaves the computer; the check answers "not checked".</summary>
     internal static bool Disabled { get; set; }
 
+    /// <summary>This check's own switch, over <see cref="Disabled"/> (tests use it: the static is set once at start-up).</summary>
+    internal bool? DisabledHere { get; init; }
+
     internal async Task<JObject> CheckAsync(JObject gateway, JObject? plugin, CancellationToken ct)
     {
-        if (Disabled)
+        if (DisabledHere ?? Disabled)
         {
             var off = NotChecked(gateway, plugin);
             off["lookup_reason"] = "update_check_disabled_on_this_computer";

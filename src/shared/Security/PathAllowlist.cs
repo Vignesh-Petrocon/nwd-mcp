@@ -13,7 +13,7 @@ public static class PathAllowlist
         Path.GetFullPath(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Bimwright",
-            "nwd-mcp",
+            EipIdentity.DataFolder, // EIP fork: its own folder
             "captures"));
 
     public static string TempDirectory => Path.GetFullPath(Path.GetTempPath());

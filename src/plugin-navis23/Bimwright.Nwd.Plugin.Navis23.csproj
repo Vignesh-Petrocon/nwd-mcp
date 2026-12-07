@@ -5,7 +5,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>Bimwright.Nwd.Plugin</RootNamespace>
-    <AssemblyName>Bimwright.Nwd.Plugin.Navis23</AssemblyName>
+    <AssemblyName>EIP.NwdMcp.Plugin.Navis23</AssemblyName>
     <Version>2.5.2</Version>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <LangVersion>latest</LangVersion>

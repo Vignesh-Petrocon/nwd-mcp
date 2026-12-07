@@ -86,16 +86,12 @@ public sealed class MachinePolicyTests
     public async Task With_the_update_check_off_nothing_is_requested()
     {
         var handler = new CountingHandler();
-        var check = new ReleaseUpdateCheck(new System.Net.Http.HttpClient(handler));
-        ReleaseUpdateCheck.Disabled = true;
-        try
-        {
-            var result = await check.CheckAsync(new JObject(), null, CancellationToken.None);
-            Assert.Equal("not_checked", (string?)result["status"]);
-            Assert.Equal("update_check_disabled_on_this_computer", (string?)result["lookup_reason"]);
-            Assert.Equal(0, handler.Requests);
-        }
-        finally { ReleaseUpdateCheck.Disabled = false; }
+        // Its own switch, not the process-wide one: other tests check releases in parallel.
+        var check = new ReleaseUpdateCheck(new System.Net.Http.HttpClient(handler)) { DisabledHere = true };
+        var result = await check.CheckAsync(new JObject(), null, CancellationToken.None);
+        Assert.Equal("not_checked", (string?)result["status"]);
+        Assert.Equal("update_check_disabled_on_this_computer", (string?)result["lookup_reason"]);
+        Assert.Equal(0, handler.Requests);
     }
 
     private sealed class CountingHandler : System.Net.Http.HttpMessageHandler

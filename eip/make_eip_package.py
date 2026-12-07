@@ -27,10 +27,10 @@ manifest = {
 blocks = "\n".join(
     f"""  <Components>
     <RuntimeRequirements OS="Win64" Platform="NAVMAN" SeriesMin="Nw{SERIES[y]}" SeriesMax="Nw{SERIES[y]}" />
-    <ComponentEntry AppName="Bimwright.Nwd.Plugin.Navis{y % 100}" AppType="ManagedPlugin" ModuleName="./Contents/{y}/Bimwright.Nwd.Plugin.Navis{y % 100}.dll" />
+    <ComponentEntry AppName="EIP.NwdMcp.Plugin.Navis{y % 100}" AppType="ManagedPlugin" ModuleName="./Contents/{y}/EIP.NwdMcp.Plugin.Navis{y % 100}.dll" />
   </Components>""" for y in sorted(years))
 contents = f"""<?xml version="1.0" encoding="utf-8"?>
-<ApplicationPackage SchemaVersion="1.0" AppVersion="{VERSION}" AutodeskProduct="Navisworks" Name="Bimwright.Nwd" Description="MCP gateway plugin for Autodesk Navisworks Manage (EIP fork, read-only machine policy)" ProductCode="{{9B3F7B2D-1C4E-4D5F-9A6B-7E8C9D0F1A2B}}">
+<ApplicationPackage SchemaVersion="1.0" AppVersion="{VERSION}" AutodeskProduct="Navisworks" Name="EIP.NwdMcp" Description="nwd-mcp gateway plugin for Autodesk Navisworks Manage (EIP fork, read-only machine policy)" ProductCode="{{4E1D7C2A-8B3F-4A6E-9C5D-2F7B0E8A1D34}}" UpgradeCode="{{7A2C9E4B-1D6F-4B8A-A3E5-6C0D9F2B7E18}}">
   <CompanyDetails Name="Bimwright" />
 {blocks}
 </ApplicationPackage>
@@ -43,7 +43,7 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(os.listdir(server_dir)):
         if not f.endswith(".pdb") and os.path.isfile(os.path.join(server_dir, f)):
             z.write(os.path.join(server_dir, f), "server/" + f)
-    bundle = "addin/Bimwright.Nwd.bundle"
+    bundle = "addin/EIP.NwdMcp.bundle"  # its own name: bimwright's own copy can sit beside it
     z.writestr(bundle + "/PackageContents.xml", contents)
     for y, d in sorted(years.items()):
         for f in sorted(os.listdir(d)):  # the DLLs only: no symbols, no satellite folders

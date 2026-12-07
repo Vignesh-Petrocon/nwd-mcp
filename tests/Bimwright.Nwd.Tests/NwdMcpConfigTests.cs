@@ -98,7 +98,7 @@ public sealed class NwdMcpConfigTests
         var root = Path.Combine(Path.GetTempPath(), "nwd-data-" + Guid.NewGuid().ToString("N"));
         using var scope = new EnvScope().Set("LOCALAPPDATA", root);
         var config = new NwdMcpConfig();
-        Assert.Equal(Path.Combine(root, "Bimwright", "nwd-mcp"), config.DescriptorDirectory);
+        Assert.Equal(Path.Combine(root, "Bimwright", Bimwright.Nwd.Shared.EipIdentity.DataFolder), config.DescriptorDirectory);
         Assert.Equal(Path.Combine(config.DescriptorDirectory, "baked"), config.BakeDirectory);
     }
 

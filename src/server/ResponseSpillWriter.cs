@@ -61,7 +61,7 @@ public sealed class ResponseSpillWriter
 
     public static string DefaultDirectory => System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Bimwright", "nwd-mcp",
+        "Bimwright", Bimwright.Nwd.Shared.EipIdentity.DataFolder, // EIP fork: its own folder
         "spill");
 
     public ResponseSpillWriter(int retentionHours = NwdMcpConfig.DefaultSpillRetentionHours)

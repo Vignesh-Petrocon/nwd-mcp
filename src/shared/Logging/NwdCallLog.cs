@@ -47,7 +47,7 @@ public static class NwdCallLog
                 return Path.Combine(
                     Environment.GetEnvironmentVariable("LOCALAPPDATA") is { Length: > 0 } root
                         ? root : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "Bimwright", "nwd-mcp");
+                    "Bimwright", EipIdentity.DataFolder); // EIP fork: its own folder
             }
             return path;
         }

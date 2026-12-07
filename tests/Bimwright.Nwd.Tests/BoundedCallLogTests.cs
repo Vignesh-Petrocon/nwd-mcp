@@ -121,7 +121,7 @@ public sealed class BoundedCallLogTests : IDisposable
     [Fact]
     public async Task Actual_gateway_startup_maintains_legacy_logs_when_recording_is_off()
     {
-        var data = Path.Combine(_dir, "Bimwright", "nwd-mcp");
+        var data = Path.Combine(_dir, "Bimwright", Bimwright.Nwd.Shared.EipIdentity.DataFolder); // EIP fork: its own folder
         Directory.CreateDirectory(data);
         var active = Path.Combine(data, "nwd-mcp-calls.jsonl");
         using (var seed = File.Create(active)) seed.SetLength(BoundedLogFile.FileBytes + 1);

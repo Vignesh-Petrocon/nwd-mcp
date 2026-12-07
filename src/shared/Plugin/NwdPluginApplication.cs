@@ -9,7 +9,8 @@ using NWP = Autodesk.Navisworks.Api.Plugins;
 
 namespace Bimwright.Nwd.Shared.Plugin;
 
-[NWP.Plugin("Bimwright.Nwd.Plugin", "BMWR", DisplayName = "Bimwright Navisworks MCP", ToolTip = "Bimwright MCP gateway for Autodesk Navisworks Manage")]
+// EIP fork: its own plug-in ID (EipIdentity), so Navisworks also loads bimwright's own copy beside it.
+[NWP.Plugin("EIP.NwdMcp.Plugin", EipIdentity.DeveloperId, DisplayName = "nwd-mcp (EIP)", ToolTip = "nwd-mcp gateway for Autodesk Navisworks Manage, EIP build (read-only by machine policy)")]
 public sealed class NwdPluginApplication : NWP.EventWatcherPlugin
 {
     private static TcpTransportServer? _server;
@@ -42,7 +43,7 @@ public sealed class NwdPluginApplication : NWP.EventWatcherPlugin
         var enableSendCode = PluginSendCodeEnabled();
 
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var descriptorDir = Path.Combine(appData, "Bimwright", "nwd-mcp");
+        var descriptorDir = EipIdentity.DataDirectory(appData); // EIP fork: only EIP's server finds this plug-in
 
         var options = new PluginOptions(year, enableSendCode, 0);
         var server = new TcpTransportServer(options, descriptorDir) { ReadDocument = NavisworksDocumentIdentity.Read };

@@ -40,7 +40,7 @@ public sealed class PluginProjectFileTests
             Assert.Equal("Bimwright.Nwd.Plugin", rootNamespace);
 
             var assemblyName = propertyGroup.Element("AssemblyName")?.Value;
-            Assert.Equal($"Bimwright.Nwd.Plugin.Navis{year % 100}", assemblyName);
+            Assert.Equal($"EIP.NwdMcp.Plugin.Navis{year % 100}", assemblyName); // EIP fork: its own assembly names
 
             // Runtime health must observe real SDK-generated version/revision attributes.
             Assert.Equal("true", propertyGroup.Element("GenerateAssemblyInfo")?.Value);

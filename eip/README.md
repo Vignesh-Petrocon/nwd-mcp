@@ -20,6 +20,14 @@ On branch `eip/machine-policy` from tag `v2.5.2` (see `NOTICE`):
 Only administrators can write under `HKLM\SOFTWARE\Policies` (Group Policy, Intune). EIP's launcher refuses to start
 the server where the policy is missing.
 
+- **Its own identity**, so it can sit beside bimwright's own nwd-mcp on the same computer (`src/shared/EipIdentity.cs`):
+  - the bundle is `EIP.NwdMcp.bundle`, with its own ProductCode and UpgradeCode;
+  - the plug-in assemblies are `EIP.NwdMcp.Plugin.NavisNN`. With the same names as bimwright's, .NET Framework would
+    hand one copy's already-loaded assembly to the other, so only one copy's code would run;
+  - the Navisworks plug-ins use developer ID `EIPN` and show as "nwd-mcp (EIP)", so Navisworks loads both;
+  - the plug-in writes its discovery file to `%LOCALAPPDATA%\Bimwright\nwd-mcp-eip`, and the server keeps its data
+    there too, so EIP's server only ever finds EIP's plug-in.
+
 ## Building the EIP package (Navisworks Manage 2027)
 
 The plug-ins build against the `Speckle.Navisworks.API` NuGet package (no Navisworks needed); every year targets
@@ -36,6 +44,6 @@ Add more `<year>=<plugin output>` pairs to package other years (2022–2027); on
 The package:
 - `eip-mcp.json` starts `server/Bimwright.Nwd.Server.exe` over stdio, with `BIMWRIGHT_NWD_NO_UPDATE_CHECK=1` and
   `BIMWRIGHT_NWD_READ_ONLY=1`, and `readOnly.machinePolicy` on the key above;
-- `addin/Bimwright.Nwd.bundle` is a plain bundle, with no `eip-plugin.json`: Navisworks has no EIP loader, so EIP places
+- `addin/EIP.NwdMcp.bundle` is a plain bundle, with no `eip-plugin.json`: Navisworks has no EIP loader, so EIP places
   it in ApplicationPlugins and its launcher is the licence gate;
 - LICENSE and NOTICE travel with both halves.
