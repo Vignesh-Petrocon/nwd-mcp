@@ -1,0 +1,13 @@
+nwd-mcp
+Copyright the bimwright contributors. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Modified by Petrocon (EIP fork, branch eip/machine-policy, 2026-12-05):
+- src/shared/Security/MachinePolicy.cs (new): HKLM\SOFTWARE\Policies\NwdMcp ReadOnly = 1 makes nwd-mcp read-only.
+- src/shared/Infrastructure/CommandDispatcher.cs: the Navisworks plug-in refuses write commands and send_code while
+  that policy is set, whichever gateway sends them.
+- src/server/NwdMcpConfig.cs, src/server/Program.cs: the server starts read-only, without send_code, under the policy;
+  BIMWRIGHT_NWD_NO_UPDATE_CHECK=1 / --no-update-check turns the GitHub release lookup off.
+- src/server/ReleaseUpdateCheck.cs: no request is made while the lookup is off.
+- tests/Bimwright.Nwd.Tests/MachinePolicyTests.cs (new), eip/ (new): tests, and the EIP package recipe.
+
+Autodesk and Navisworks are trademarks of Autodesk, Inc. This project is not affiliated with Autodesk, Inc.

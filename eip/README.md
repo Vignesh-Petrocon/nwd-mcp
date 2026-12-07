@@ -1,0 +1,41 @@
+# EIP fork of nwd-mcp
+
+This fork of [bimwright/nwd-mcp](https://github.com/bimwright/nwd-mcp) (Apache-2.0, 2.5.2) is published through EIP's
+Tools Store as a Navisworks Manage "MCP server" tool (EIP decision DEC-0127, desktop MCP plan decision 9).
+
+## What the fork changes
+
+On branch `eip/machine-policy` from tag `v2.5.2` (see `NOTICE`):
+
+- **A machine policy.** `HKLM\SOFTWARE\Policies\NwdMcp`, value `ReadOnly` (DWORD) = 1:
+  - the server starts read-only and without `send_code`, whatever its flags, file or variables say;
+  - the Navisworks plug-in refuses every write command and `send_code` (`POLICY_READ_ONLY`), whichever gateway sends
+    them, so a server started by hand can't write either. It keeps the three view-only commands the server's own
+    read-only mode keeps: `clear_selection`, `select_items_by_search` and `goto_viewpoint`;
+  - the plug-in reads it on every command, so IT's change applies without restarting Navisworks;
+  - a key that can't be read, or a value of the wrong type, fails closed to read-only.
+- **No update lookup.** `BIMWRIGHT_NWD_NO_UPDATE_CHECK=1` (or `--no-update-check`) turns off the GitHub release lookup
+  of `nwd_health_check(check_updates=true)`. It answers "not checked", and nothing leaves the computer.
+
+Only administrators can write under `HKLM\SOFTWARE\Policies` (Group Policy, Intune). EIP's launcher refuses to start
+the server where the policy is missing.
+
+## Building the EIP package (Navisworks Manage 2027)
+
+The plug-ins build against the `Speckle.Navisworks.API` NuGet package (no Navisworks needed); every year targets
+.NET Framework 4.8.
+
+```powershell
+dotnet publish src/server/Bimwright.Nwd.Server.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o out/server
+dotnet build src/plugin-navis27/Bimwright.Nwd.Plugin.Navis27.csproj -c Release
+python -I eip/make_eip_package.py out/server out/nwd-mcp-2.5.2-eip.zip 2027=src/plugin-navis27/bin/Release/net48
+```
+
+Add more `<year>=<plugin output>` pairs to package other years (2022–2027); only 2027 has been checked live.
+
+The package:
+- `eip-mcp.json` starts `server/Bimwright.Nwd.Server.exe` over stdio, with `BIMWRIGHT_NWD_NO_UPDATE_CHECK=1` and
+  `BIMWRIGHT_NWD_READ_ONLY=1`, and `readOnly.machinePolicy` on the key above;
+- `addin/Bimwright.Nwd.bundle` is a plain bundle, with no `eip-plugin.json`: Navisworks has no EIP loader, so EIP places
+  it in ApplicationPlugins and its launcher is the licence gate;
+- LICENSE and NOTICE travel with both halves.
