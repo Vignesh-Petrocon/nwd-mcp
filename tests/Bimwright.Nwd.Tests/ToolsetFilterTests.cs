@@ -33,11 +33,12 @@ public sealed class ToolsetFilterTests
         var names = Program.ResolveToolMethodsForRegistration(config)
             .Select(m => System.Reflection.CustomAttributeExtensions.GetCustomAttribute<ModelContextProtocol.Server.McpServerToolAttribute>(m)!.Name)
             .ToHashSet();
-        foreach (var keep in new[] { "nwd_goto_viewpoint", "nwd_clear_selection", "nwd_select_items_by_search", "nwd_list_available_targets", "nwd_get_current_target" })
+        foreach (var keep in new[] { "nwd_goto_viewpoint", "nwd_clear_selection", "nwd_select_items_by_search", "nwd_list_available_targets", "nwd_get_current_target",
+            "nwd_switch_target" }) // EIP fork: choosing which Navisworks to read stays
             Assert.Contains(keep, names);
-        foreach (var gone in new[] { "nwd_switch_target", "nwd_send_code", "nwd_hide_items", "nwd_unhide_all", "nwd_save_viewpoint", "nwd_open_file", "nwd_run_baked_tool" })
+        foreach (var gone in new[] { "nwd_send_code", "nwd_hide_items", "nwd_unhide_all", "nwd_save_viewpoint", "nwd_open_file", "nwd_run_baked_tool" })
             Assert.DoesNotContain(gone, names);
-        Assert.All(Program.ResolveToolMethodsForRegistration(config), m => Assert.True(Program.IsReadOnlyTool(m)));
+        Assert.All(Program.ResolveToolMethodsForRegistration(config), m => Assert.True(Program.IsReadOnlyTool(m) || Program.IsReadOnlySelectionTool(m)));
     }
 
     [Fact]

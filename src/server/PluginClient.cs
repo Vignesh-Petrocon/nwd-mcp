@@ -29,6 +29,9 @@ public sealed class PluginClient
     internal static volatile string? ClientName;
 
     private readonly NwdMcpConfig _config;
+
+    /// <summary>EIP fork: whether this gateway runs read-only (its flag, or the machine policy).</summary>
+    internal bool IsReadOnly => _config.ReadOnly;
     private readonly TargetRegistry _registry;
     private readonly TargetBinding _binding;
     private readonly JObject _gatewayIdentity;

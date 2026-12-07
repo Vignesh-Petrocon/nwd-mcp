@@ -50,6 +50,6 @@ public sealed class ToolsListSnapshotTests
             ToolNamesFor(new NwdMcpConfig { Toolsets = new() { "all" } }),
             ToolNamesFor(new NwdMcpConfig()));
         Assert.Equal(34, ToolNamesFor(new NwdMcpConfig { EnableSendCode = false }).Length);
-        Assert.Equal(25, ToolNamesFor(new NwdMcpConfig { Toolsets = new() { "all" }, ReadOnly = true, EnableSendCode = true }).Length);
+        Assert.Equal(26, ToolNamesFor(new NwdMcpConfig { Toolsets = new() { "all" }, ReadOnly = true, EnableSendCode = true }).Length); // EIP fork: + nwd_switch_target
     }
 }

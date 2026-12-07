@@ -44,7 +44,7 @@ internal static partial class Program
         foreach (var toolType in toolTypes)
         {
             mcp = readOnly
-                ? RegisterMethods(mcp, toolType, ToolMethods(toolType).Where(IsReadOnlyTool), gatewayIdentity)
+                ? RegisterMethods(mcp, toolType, ToolMethods(toolType).Where(m => IsReadOnlyTool(m) || IsReadOnlySelectionTool(m)), gatewayIdentity) // EIP fork: + selection
                 : RegisterToolType(mcp, toolType, gatewayIdentity);
         }
 
@@ -54,13 +54,25 @@ internal static partial class Program
     /// <summary>
     /// Every tool method that registers for <paramref name="config"/>: the toolset filter, then under --read-only only
     /// tools annotated ReadOnly = true (family contract D10/D11, BW-CK Tool-Annotation: the read-only list equals the
-    /// ReadOnly set). Transient UI tools (goto viewpoint, selection) stay; nwd_switch_target and send_code do not.
+    /// ReadOnly set). Transient UI tools (goto viewpoint, selection) stay; send_code does not.
+    /// EIP fork: nwd_switch_target stays too (<see cref="ReadOnlySelectionTools"/>).
     /// </summary>
     internal static IReadOnlyList<MethodInfo> ResolveToolMethodsForRegistration(NwdMcpConfig config)
         => ResolveToolTypesForRegistration(config)
             .SelectMany(ToolMethods)
-            .Where(m => !config.ReadOnly || IsReadOnlyTool(m))
+            .Where(m => !config.ReadOnly || IsReadOnlyTool(m) || IsReadOnlySelectionTool(m))
             .ToList();
+
+    /// <summary>
+    /// EIP fork: tools kept under --read-only although not annotated read-only, because they change only which
+    /// Navisworks the gateway reads, never a model. EIP starts the server through its launcher with fixed arguments, so
+    /// --target pid:&lt;n&gt; can't pin an instance; without nwd_switch_target an AI app facing two open Navisworks would
+    /// get AMBIGUOUS_TARGET with no way to choose. Its verify=true is one health check, a read.
+    /// </summary>
+    internal static readonly IReadOnlySet<string> ReadOnlySelectionTools = new HashSet<string>(StringComparer.Ordinal) { "nwd_switch_target" };
+
+    internal static bool IsReadOnlySelectionTool(MethodInfo method)
+        => method.GetCustomAttribute<McpServerToolAttribute>()?.Name is { } name && ReadOnlySelectionTools.Contains(name);
 
     internal static IEnumerable<MethodInfo> ToolMethods(Type toolType)
         => toolType.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)

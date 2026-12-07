@@ -78,8 +78,9 @@ public sealed class ToolAnnotationTests
     public void ReadOnlySurfaceContainsOnlyReadOnlyTools()
     {
         var tools = ToolsFor(new NwdMcpConfig { Toolsets = new() { "all" }, ReadOnly = true, EnableSendCode = true });
-        Assert.DoesNotContain(tools, t => t.Name == "nwd_switch_target");
-        foreach (var tool in tools)
+        // EIP fork: nwd_switch_target stays, to choose which Navisworks to read; everything else is read-only.
+        Assert.Contains(tools, t => t.Name == "nwd_switch_target");
+        foreach (var tool in tools.Where(t => t.Name != "nwd_switch_target"))
             Assert.True(tool.Annotations!.ReadOnlyHint, $"{tool.Name} is exposed under --read-only");
     }
 

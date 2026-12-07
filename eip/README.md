@@ -20,6 +20,11 @@ On branch `eip/machine-policy` from tag `v2.5.2` (see `NOTICE`):
 Only administrators can write under `HKLM\SOFTWARE\Policies` (Group Policy, Intune). EIP's launcher refuses to start
 the server where the policy is missing.
 
+- **Choosing between two open Navisworks, read-only.** Upstream drops `nwd_switch_target` under `--read-only` and
+  expects `--target pid:<n>` at start. EIP's launcher starts the server with fixed arguments, so nothing could pin an
+  instance, and with two Navisworks open every call returned AMBIGUOUS_TARGET. The fork keeps `nwd_switch_target` under
+  read-only (`Program.ReadOnlySelectionTools`): it changes only which Navisworks the server reads, never a model, and
+  its `verify=true` is one health check. Its answer says `"read_only": true` instead of asking to verify before writes.
 - **Its own identity**, so it can sit beside bimwright's own nwd-mcp on the same computer (`src/shared/EipIdentity.cs`):
   - the bundle is `EIP.NwdMcp.bundle`, with its own ProductCode and UpgradeCode;
   - the plug-in assemblies are `EIP.NwdMcp.Plugin.NavisNN`. With the same names as bimwright's, .NET Framework would

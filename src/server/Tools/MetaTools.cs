@@ -123,7 +123,9 @@ public sealed class MetaTools
             json["document_confirmed"] = state["document_confirmed"]?.DeepClone();
             json["confirmed_document_id"] = state["confirmed_document_id"]?.DeepClone();
             json["confirmed_document_title"] = state["confirmed_document_title"]?.DeepClone();
-            if (state["document_confirmed"]?.Value<bool>() != true)
+            // EIP fork: a read-only gateway has no writes to prepare, so it doesn't send the agent to verify for them.
+            if (_client.IsReadOnly) json["read_only"] = true;
+            else if (state["document_confirmed"]?.Value<bool>() != true)
                 json["document_next_step"] = $"Before writes: nwd_switch_target(\"pid:{state["bound_pid"]}\", verify=true).";
             return json.ToString(Formatting.None);
         }

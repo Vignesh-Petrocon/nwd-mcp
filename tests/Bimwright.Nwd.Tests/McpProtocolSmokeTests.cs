@@ -55,7 +55,7 @@ public sealed class McpProtocolSmokeTests
     {
         var responses = await RunProtocolHandshake(checkHealth: true, readOnly: readOnly, explicitArgument: explicitArgument);
         var tools = (JArray)responses[1]["result"]!["tools"]!;
-        Assert.Equal(readOnly ? 25 : 35, tools.Count);
+        Assert.Equal(readOnly ? 26 : 35, tools.Count); // EIP fork: read-only keeps nwd_switch_target
         var health = Assert.Single(tools, tool => (string?)tool["name"] == "nwd_health_check");
         Assert.Equal("boolean", (string?)health["inputSchema"]?["properties"]?["check_updates"]?["type"]);
         Assert.DoesNotContain("check_updates", health["inputSchema"]?["required"]?.Values<string>() ?? Array.Empty<string>());
@@ -130,7 +130,7 @@ public sealed class McpProtocolSmokeTests
     [InlineData("meta", false, false, true, true)]
     [InlineData("query", false, true, false, false)]
     [InlineData("files_write", false, false, false, false)]
-    [InlineData("meta", true, false, false, true)]
+    [InlineData("meta", true, false, true, true)] // EIP fork: read-only keeps nwd_switch_target
     public async Task Filtered_toolsets_publish_safe_startup_guidance(string toolset, bool readOnly,
         bool hasHealth, bool hasSwitch, bool hasReport)
     {
