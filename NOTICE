@@ -10,4 +10,11 @@ Modified by Petrocon (EIP fork, branch eip/machine-policy, 2026-12-05):
 - src/server/ReleaseUpdateCheck.cs: no request is made while the lookup is off.
 - tests/Bimwright.Nwd.Tests/MachinePolicyTests.cs (new), eip/ (new): tests, and the EIP package recipe.
 
+Modified by Petrocon (2026-12-07), so the EIP build sits beside bimwright's own nwd-mcp:
+- src/shared/EipIdentity.cs (new); the six plug-in projects (assembly names EIP.NwdMcp.Plugin.NavisNN);
+  src/shared/Plugin/NwdPluginApplication.cs, NwdRibbonPlugin.cs (Navisworks developer ID EIPN, "nwd-mcp (EIP)");
+  src/shared/Logging/NwdCallLog.cs, src/shared/Config/PluginSettings.cs, src/shared/Security/PathAllowlist.cs,
+  src/server/NwdMcpConfig.cs, src/server/ResponseSpillWriter.cs (data folder Bimwright\nwd-mcp-eip);
+  tests that name the data folder or the assembly names.
+
 Autodesk and Navisworks are trademarks of Autodesk, Inc. This project is not affiliated with Autodesk, Inc.
