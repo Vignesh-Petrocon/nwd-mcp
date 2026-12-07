@@ -41,12 +41,26 @@ public sealed class NwdMcpConfig
     /// <summary>Saved agent reports (nwd_report_task_result, family contract FC-RPT-04).</summary>
     public string ReportDirectory { get; set; } = Path.Combine(DataDirectory, "reports");
 
-    public static NwdMcpConfig Load(string[] args)
+    /// <summary>
+    /// EIP fork: no release lookup on GitHub (nwd_health_check's check_updates answers "not checked"). Set by
+    /// BIMWRIGHT_NWD_NO_UPDATE_CHECK=1 or --no-update-check.
+    /// </summary>
+    public bool NoUpdateCheck { get; set; }
+
+    /// <summary>EIP fork: the machine policy (HKLM\SOFTWARE\Policies\NwdMcp ReadOnly) this start found.</summary>
+    public Bimwright.Nwd.Shared.Security.MachinePolicy Policy { get; set; } = Bimwright.Nwd.Shared.Security.MachinePolicy.None;
+
+    public static NwdMcpConfig Load(string[] args) => Load(args, Bimwright.Nwd.Shared.Security.MachinePolicy.Read());
+
+    public static NwdMcpConfig Load(string[] args, Bimwright.Nwd.Shared.Security.MachinePolicy policy)
     {
         var config = new NwdMcpConfig();
         ApplyJson(config, args);   // lowest precedence
         ApplyEnv(config);          // middle
         ApplyCli(config, args);    // highest
+        // EIP fork: a read-only machine policy wins over every flag, file and variable above.
+        config.Policy = policy;
+        if (policy.ForcesReadOnly) { config.ReadOnly = true; config.EnableSendCode = false; }
         config.ValidateResponseLimits();
         return config;
     }
@@ -92,6 +106,7 @@ public sealed class NwdMcpConfig
     private static void ApplyEnv(NwdMcpConfig c)
     {
         if (Bool("BIMWRIGHT_NWD_READ_ONLY") is { } ro) c.ReadOnly = ro;
+        if (Bool("BIMWRIGHT_NWD_NO_UPDATE_CHECK") is { } nu) c.NoUpdateCheck = nu;
         if (Bool("BIMWRIGHT_NWD_ENABLE_SEND_CODE") is { } sc) c.EnableSendCode = sc;
         if (Bool("BIMWRIGHT_NWD_ENABLE_CALL_LOG") is { } cl) c.EnableCallLog = cl;
         if (Bool("BIMWRIGHT_NWD_ENABLE_TOOLBAKER") is { } tb) c.EnableToolBaker = tb;
@@ -118,6 +133,7 @@ public sealed class NwdMcpConfig
             switch (args[i])
             {
                 case "--read-only":            c.ReadOnly = NextBool(args, ref i, true); break;
+                case "--no-update-check":      c.NoUpdateCheck = true; break;
                 case "--enable-send-code":     c.EnableSendCode = true; break;
                 case "--disable-send-code":    c.EnableSendCode = false; break;
                 case "--enable-call-log":      c.EnableCallLog = true; break;

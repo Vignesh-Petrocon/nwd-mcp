@@ -38,6 +38,7 @@
     <Compile Include="..\shared\Infrastructure\NwdCommandEnvelope.cs" LinkBase="Shared\Infrastructure" />
     <Compile Include="..\shared\Infrastructure\NwdCommandResult.cs" LinkBase="Shared\Infrastructure" />
     <Compile Include="..\shared\Infrastructure\NwdCommandCatalog.cs" LinkBase="Shared\Infrastructure" />
+    <Compile Include="..\shared\Security\MachinePolicy.cs" LinkBase="Shared\Security" />
     <Compile Include="..\shared\Infrastructure\ResponseSizeGuard.cs" LinkBase="Shared\Infrastructure" />
     <Compile Include="..\shared\Infrastructure\RuntimeIdentity.cs" LinkBase="Shared\Infrastructure" />
     <Compile Include="..\shared\Infrastructure\TargetDescriptor.cs" LinkBase="Shared\Infrastructure" />

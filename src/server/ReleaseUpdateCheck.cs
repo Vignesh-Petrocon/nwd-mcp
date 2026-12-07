@@ -29,8 +29,17 @@ internal sealed class ReleaseUpdateCheck
         ["components"] = new JObject { ["server"] = Component(gateway), ["plugin"] = Component(plugin) },
     };
 
+    /// <summary>EIP fork: when set, no request leaves the computer; the check answers "not checked".</summary>
+    internal static bool Disabled { get; set; }
+
     internal async Task<JObject> CheckAsync(JObject gateway, JObject? plugin, CancellationToken ct)
     {
+        if (Disabled)
+        {
+            var off = NotChecked(gateway, plugin);
+            off["lookup_reason"] = "update_check_disabled_on_this_computer";
+            return off;
+        }
         var result = NotChecked(gateway, plugin);
         result["status"] = "unknown";
         result["checked_at_utc"] = DateTimeOffset.UtcNow.ToString("o");

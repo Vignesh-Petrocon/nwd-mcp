@@ -12,8 +12,13 @@ public sealed class CommandDispatcher
 {
     private readonly IReadOnlyDictionary<string, INwdCommand> _commands;
     private readonly int _maxResponseBytes;
+    private readonly Func<MachinePolicy> _policy;
     public CommandDispatcher(IReadOnlyDictionary<string, INwdCommand> commands, int maxResponseBytes)
-    { _commands = commands; _maxResponseBytes = maxResponseBytes; }
+        : this(commands, maxResponseBytes, MachinePolicy.Read) { }
+
+    /// <summary>EIP fork: <paramref name="policy"/> is read on every command, so IT's change applies without a restart.</summary>
+    public CommandDispatcher(IReadOnlyDictionary<string, INwdCommand> commands, int maxResponseBytes, Func<MachinePolicy> policy)
+    { _commands = commands; _maxResponseBytes = maxResponseBytes; _policy = policy; }
 
     public NwdCommandResult Dispatch(NwdCommandContext ctx, NwdCommandEnvelope env)
     {
@@ -21,6 +26,8 @@ public sealed class CommandDispatcher
         var meta = new NwdResponseMeta { TargetId = ctx.TargetId, NavisworksYear = ctx.NavisworksYear };
         if (!_commands.TryGetValue(env.Command, out var cmd))
             return NwdCommandResult.Fail(env.Id, "INVALID_ARGUMENT", $"unknown command: {env.Command}", meta);
+        if (_policy().Refuses(env.Command, cmd.IsReadOnly))
+            return NwdCommandResult.Fail(env.Id, "POLICY_READ_ONLY", _policy().RefusalMessage(env.Command), meta);
         if (!cmd.IsReadOnly && ctx.ReadOnly)
             return NwdCommandResult.Fail(env.Id, "READ_ONLY", $"{env.Command} is a write command and the server is read-only", meta);
         if (env.Command == "send_code" && !ctx.EnableSendCode)

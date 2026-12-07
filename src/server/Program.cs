@@ -5,6 +5,10 @@ using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Server;
 
 var config = NwdMcpConfig.Load(args);
+// EIP fork: no GitHub release lookup when asked (BIMWRIGHT_NWD_NO_UPDATE_CHECK=1 / --no-update-check).
+ReleaseUpdateCheck.Disabled = config.NoUpdateCheck;
+if (config.Policy.ForcesReadOnly)
+    System.Console.Error.WriteLine("nwd-mcp: read-only by machine policy (" + config.Policy.Detail + ")");
 // stdout is the MCP transport; diagnostics go to stderr.
 if (Bimwright.Nwd.Shared.Logging.LogRetentionPolicy.KeepAll)
     System.Console.Error.WriteLine(Bimwright.Nwd.Shared.Logging.LogRetentionPolicy.StartupNotice);
