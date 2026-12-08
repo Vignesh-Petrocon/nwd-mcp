@@ -83,6 +83,7 @@ public sealed class EipChangeGateTests
         var broker = new FakeBroker();
         var refusal = Gate(broker).Check(new Command(name, false), new JObject(), "claude-ai", "Dummy01.nwd").Refusal;
         Assert.Equal("EIP_NEVER", refusal!.Code);
+        Assert.Contains("no setting allows it", refusal.Message); // DEC-0138: not a switch anyone can turn on
         Assert.Empty(broker.Asked);
         Assert.Equal(new[] { "refused-never" }, broker.Events);
     }
