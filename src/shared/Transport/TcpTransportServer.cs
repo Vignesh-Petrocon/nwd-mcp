@@ -9,6 +9,7 @@ using System.Threading;
 using Bimwright.Nwd.Shared.Infrastructure;
 using Bimwright.Nwd.Shared.Logging;
 using Bimwright.Nwd.Shared.Plugin;
+using Bimwright.Nwd.Shared.Security;
 using Bimwright.Nwd.Shared.Views.Toast;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -75,6 +76,9 @@ public sealed class TcpTransportServer : IDisposable
 
     /// <summary>Reads the open document's lifetime id (document_target_v1). Set by the plug-in; UI thread only.</summary>
     public Func<DocumentStamp>? ReadDocument { get; set; }
+
+    /// <summary>EIP fork (DEC-0135): the person approves each change through the EIP Tools Store, whoever sends it.</summary>
+    public EipChangeGate ChangeGate { get; set; } = EipChangeGate.Default();
 
     /// <summary>Command name, response JSON, success, error message. Skips health_check.</summary>
     public Action<string, string, bool, string?>? CommandCompleted { get; set; }
@@ -220,6 +224,11 @@ public sealed class TcpTransportServer : IDisposable
                             recordCalls = env.RecordCalls;
                             paramsJson = env.Params != null ? env.Params.ToString(Formatting.None) : null;
                             NwdCommandResult? result = null;
+                            // EIP fork (DEC-0135): asked here, on this connection's thread, so a slow or missing EIP
+                            // Tools Store never holds up Navisworks. The handler's own name decides, not the spelling sent.
+                            INwdCommand? resolved = null;
+                            _handlers?.TryGetValue(env.Command ?? "", out resolved);
+                            var gate = ChangeGate.Check(resolved, env.Params, env.ClientName, _documentTitle);
                             var deadline = NwdCommandContext.DeadlineFor(DateTime.UtcNow, env.TimeoutMs);
                             void Dispatch()
                             {
@@ -260,7 +269,9 @@ public sealed class TcpTransportServer : IDisposable
 
                             // send_code compiles here, off the UI thread, and marshals only the script run
                             // onto it (SendCodeHandler); report_task_result touches no Navisworks API.
-                            if (NwdCommandCatalog.RunsOffUiThread(commandName))
+                            if (gate.Refusal != null)
+                                result = NwdCommandResult.Fail(env.Id, gate.Refusal.Code, gate.Refusal.Message, BusyMeta());
+                            else if (NwdCommandCatalog.RunsOffUiThread(commandName))
                                 Dispatch();
                             else if (commandName == "health_check")
                             {
@@ -275,6 +286,7 @@ public sealed class TcpTransportServer : IDisposable
                                 result = NwdCommandResult.Fail(env.Id, HostBusyPolicy.Code, HostBusyPolicy.ModalMessage(commandName, dialog), BusyMeta());
                             else if (!NavisworksUiThreadInvoker.TryInvoke(Dispatch, deadline, requestStop.Token))
                                 result = NwdCommandResult.Fail(env.Id, HostBusyPolicy.Code, HostBusyPolicy.ExpiredMessage(commandName, env.TimeoutMs), BusyMeta());
+                            if (result != null && result.Ok) ChangeGate.Ran(gate);
                             TouchLastCommand();
                             responseJson = JsonConvert.SerializeObject(result);
                             NotifyCompleted(commandName, responseJson, result != null && result.Ok, result?.Error?.Message);

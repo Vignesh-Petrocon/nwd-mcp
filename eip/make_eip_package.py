@@ -15,9 +15,10 @@ for arg in sys.argv[3:]:
     y, d = arg.split("=", 1)
     years[int(y)] = d
 
-# EIP's "Read and act" (eip-platform DEC-0133): with IT's NwdMcp policy at ReadOnly=1 the server and the add-in stay
-# read-only, as before; at ReadOnly=0 EIP's launcher runs the server behind its gate, which asks the person to approve each
-# "act" call. So the variables no longer force read-only: IT's policy decides, and EIP's gate decides each call.
+# EIP's "Read and act" (eip-platform DEC-0133, DEC-0135): with IT's NwdMcp policy at ReadOnly=1 the server and the add-in
+# stay read-only, as before. Otherwise the add-in asks the person, through the EIP Tools Store, before each change, from
+# any client ("approval": "addin", src/shared/Security/EipChangeGate.cs, whose Act list a test keeps equal to ACT below).
+# EIP's launcher still refuses the never tools and checks the licence, and leaves the asking to the add-in.
 READ = [  # exactly what this fork's read-only mode keeps: the tools annotated ReadOnly, and nwd_switch_target (DEC-0129)
     "nwd_batch_get_properties", "nwd_clear_selection", "nwd_create_bake_issue_draft", "nwd_execute_search_set",
     "nwd_find_items", "nwd_find_items_by_name", "nwd_get_current_selection", "nwd_get_current_target",
@@ -40,6 +41,7 @@ manifest = {
     "readOnly": {"machinePolicy": {"key": "HKLM\\Software\\Policies\\NwdMcp", "value": "ReadOnly", "equals": 1}},
     "act": {
         "policyAllows": 0,
+        "approval": "addin",
         "tools": {**{t: "read" for t in READ}, **{t: "act" for t in ACT}, **{t: "never" for t in NEVER}},
     },
     "clients": ["claude-desktop", "claude-code", "vscode"],

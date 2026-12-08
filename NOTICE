@@ -23,4 +23,10 @@ Modified by Petrocon (2026-12-07), so a read-only gateway can choose between two
   writes. Tests: ReadOnlyTargetChoiceTests (new), and the read-only tool list (26 tools) in ToolAnnotationTests,
   ToolsListSnapshotTests, Golden/tools-read-only.json, ToolsetFilterTests, McpProtocolSmokeTests, ToolRecordTests.
 
+Modified by Petrocon (2026-12-08, branch eip/addin-approval, EIP decision DEC-0135), so the person approves each change
+from any client, through the EIP Tools Store:
+- src/shared/Security/EipChangeGate.cs (new): the gate and the Tools Store's pipe client;
+- src/shared/Transport/TcpTransportServer.cs: each command is checked before it is passed to Navisworks;
+- eip/make_eip_package.py, eip/README.md: "approval": "addin". Tests: EipChangeGateTests, EipTestDefaults (new).
+
 Autodesk and Navisworks are trademarks of Autodesk, Inc. This project is not affiliated with Autodesk, Inc.
