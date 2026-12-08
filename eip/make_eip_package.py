@@ -15,13 +15,33 @@ for arg in sys.argv[3:]:
     y, d = arg.split("=", 1)
     years[int(y)] = d
 
+# EIP's "Read and act" (eip-platform DEC-0133): with IT's NwdMcp policy at ReadOnly=1 the server and the add-in stay
+# read-only, as before; at ReadOnly=0 EIP's launcher runs the server behind its gate, which asks the person to approve each
+# "act" call. So the variables no longer force read-only: IT's policy decides, and EIP's gate decides each call.
+READ = [  # exactly what this fork's read-only mode keeps: the tools annotated ReadOnly, and nwd_switch_target (DEC-0129)
+    "nwd_batch_get_properties", "nwd_clear_selection", "nwd_create_bake_issue_draft", "nwd_execute_search_set",
+    "nwd_find_items", "nwd_find_items_by_name", "nwd_get_current_selection", "nwd_get_current_target",
+    "nwd_get_current_viewpoint", "nwd_get_document_info", "nwd_get_item_properties", "nwd_get_model_statistics",
+    "nwd_get_model_tree", "nwd_get_report_history", "nwd_get_selection_set_items", "nwd_goto_viewpoint",
+    "nwd_health_check", "nwd_list_available_targets", "nwd_list_bake_suggestions", "nwd_list_baked_tools",
+    "nwd_list_recent_files", "nwd_list_sets", "nwd_list_viewpoints", "nwd_report_task_result",
+    "nwd_select_items_by_search", "nwd_switch_target",
+]
+ACT = ["nwd_hide_items", "nwd_unhide_all", "nwd_save_viewpoint"]  # changes to the open model, each one approved
+NEVER = ["nwd_open_file", "nwd_import_model", "nwd_send_code", "nwd_run_baked_tool",
+         "nwd_accept_bake_suggestion", "nwd_dismiss_bake_suggestion"]
+
 manifest = {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "start": "server/Bimwright.Nwd.Server.exe",
     "args": [],
     "transport": "stdio",
-    "env": {"BIMWRIGHT_NWD_NO_UPDATE_CHECK": "1", "BIMWRIGHT_NWD_READ_ONLY": "1"},
+    "env": {"BIMWRIGHT_NWD_NO_UPDATE_CHECK": "1"},
     "readOnly": {"machinePolicy": {"key": "HKLM\\Software\\Policies\\NwdMcp", "value": "ReadOnly", "equals": 1}},
+    "act": {
+        "policyAllows": 0,
+        "tools": {**{t: "read" for t in READ}, **{t: "act" for t in ACT}, **{t: "never" for t in NEVER}},
+    },
     "clients": ["claude-desktop", "claude-code", "vscode"],
 }
 blocks = "\n".join(
