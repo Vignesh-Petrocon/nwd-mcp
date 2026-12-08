@@ -20,6 +20,19 @@ On branch `eip/machine-policy` from tag `v2.5.2` (see `NOTICE`):
 Only administrators can write under `HKLM\SOFTWARE\Policies` (Group Policy, Intune). EIP's launcher refuses to start
 the server where the policy is missing.
 
+- **The person approves each change, from any client** (EIP decision DEC-0135, branch `eip/addin-approval`). Unless the
+  policy makes Navisworks read-only, the plug-in checks every write command before passing it to Navisworks, on the
+  connection's own thread (`src/shared/Security/EipChangeGate.cs`):
+  - EIP's three changes (`hide_items`, `unhide_all`, `save_viewpoint`) are asked of the person through the EIP Tools
+    Store. The first call is refused with `APPROVAL_PENDING`; once the person allows it there, the same call runs, once.
+    `APPROVAL_DENIED` and `EIP_NOT_ALLOWED` (the organisation, the licence or the computer doesn't allow changes) don't run;
+  - every other write (`open_file`, `import_model`, `send_code`, baked tools) is refused with `EIP_NEVER`;
+  - without the EIP Tools Store 1.11.0 or later running as the person, which checks the licence before asking, every
+    write is refused with `EIP_UNAVAILABLE`. Only the installed Tools Store's own process is trusted on its pipe.
+
+  So a client that reaches the plug-in without EIP's launcher (any program that reads the discovery file) is asked too.
+  With no policy key at all, writes now need the same approval: they no longer run unasked.
+
 - **Choosing between two open Navisworks, read-only.** Upstream drops `nwd_switch_target` under `--read-only` and
   expects `--target pid:<n>` at start. EIP's launcher starts the server with fixed arguments, so nothing could pin an
   instance, and with two Navisworks open every call returned AMBIGUOUS_TARGET. The fork keeps `nwd_switch_target` under
