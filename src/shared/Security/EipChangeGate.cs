@@ -89,7 +89,8 @@ public sealed class EipChangeGate
         if (!Act.Contains(name))
         {
             Event(name, document, client, "refused-never");
-            go.Refusal = new NwdError { Code = "EIP_NEVER", Message = $"EIP doesn't let AI apps use {name} in Navisworks. Nothing ran. You can still read the model." };
+            go.Refusal = new NwdError { Code = "EIP_NEVER", Message = $"{name} is never available to AI apps through EIP: no setting allows it. Nothing ran. " +
+                "Ask the person to do it themselves in Navisworks. You can still read the model." };
             return go;
         }
 
@@ -122,7 +123,7 @@ public sealed class EipChangeGate
                 go.Approved = true;
                 return go;
             case "denied":
-                go.Refusal = new NwdError { Code = "APPROVAL_DENIED", Message = $"The person denied {name} in the EIP Tools Store, so it didn't run." };
+                go.Refusal = new NwdError { Code = "APPROVAL_DENIED", Message = $"The person denied {name} in the EIP Tools Store, so it didn't run. The same request stays denied for up to 10 minutes; after that, sending it again asks the person again." };
                 return go;
             case "refused":
                 go.Refusal = new NwdError { Code = "EIP_NOT_ALLOWED", Message = $"EIP didn't run {name}: {reply.Value<string>("reason")} You can still read the model." };
