@@ -6,7 +6,7 @@ Usage: python -I eip/make_eip_package.py <server-publish-dir> <out.zip> <year>=<
 import hashlib, json, os, sys, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "2.5.9"  # EIP's version of the package: the bundle's AppVersion, the same as the version uploaded to EIP
+VERSION = "2.5.10"  # EIP's version of the package: the bundle's AppVersion, the same as the version uploaded to EIP
 SERIES = {2022: 19, 2023: 20, 2024: 21, 2025: 22, 2026: 23, 2027: 24}  # Navisworks Nw series by year
 
 server_dir, out = sys.argv[1], sys.argv[2]
@@ -42,6 +42,7 @@ manifest = {
     "act": {
         "policyAllows": 0,
         "approval": "addin",
+        "dryRunArgument": None,  # nwd-mcp has no dry run (eip-platform DEC-0141): EIP offers no preview
         "tools": {**{t: "read" for t in READ}, **{t: "act" for t in ACT}, **{t: "never" for t in NEVER}},
     },
     "clients": ["claude-desktop", "claude-code", "vscode"],
