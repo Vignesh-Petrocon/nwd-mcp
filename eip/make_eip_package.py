@@ -6,7 +6,7 @@ Usage: python -I eip/make_eip_package.py <server-publish-dir> <out.zip> <year>=<
 import hashlib, json, os, sys, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "2.5.2"
+VERSION = "2.5.9"  # EIP's version of the package: the bundle's AppVersion, the same as the version uploaded to EIP
 SERIES = {2022: 19, 2023: 20, 2024: 21, 2025: 22, 2026: 23, 2027: 24}  # Navisworks Nw series by year
 
 server_dir, out = sys.argv[1], sys.argv[2]
