@@ -12,7 +12,7 @@ namespace Bimwright.Nwd.Server.Reports;
 
 /// <summary>
 /// Saved agent reports (family contract FC-RPT-04; rvt-mcp ReportStore parity): one JSON file per report in
-/// <c>%LOCALAPPDATA%\Bimwright\nwd-mcp\reports\</c>, named <c>yyyyMMddTHHmmssfffZ-&lt;id&gt;.json</c> so names sort by time.
+/// <c>%LOCALAPPDATA%\Bimwright\nwd-mcp-eip\reports\</c> (EIP fork), named <c>yyyyMMddTHHmmssfffZ-&lt;id&gt;.json</c> so names sort by time.
 /// Resending a task_id from this gateway process replaces its report. The newest <see cref="Keep"/> files are kept,
 /// or every file when <see cref="LogRetentionPolicy.KeepAll"/> is on.
 /// </summary>

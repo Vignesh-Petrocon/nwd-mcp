@@ -17,10 +17,11 @@ On branch `eip/machine-policy` from tag `v2.5.2` (see `NOTICE`):
 - **No update lookup.** `BIMWRIGHT_NWD_NO_UPDATE_CHECK=1` (or `--no-update-check`) turns off the GitHub release lookup
   of `nwd_health_check(check_updates=true)`. It answers "not checked", and nothing leaves the computer.
 
-Only administrators can write under `HKLM\SOFTWARE\Policies` (Group Policy, Intune). EIP's launcher refuses to start
-the server where the policy is missing.
+Only administrators can write under `HKLM\SOFTWARE\Policies` (Group Policy, Intune). The policy is optional: where it
+isn't set, EIP's launcher still starts the server, and every change needs the person's approval as below (EIP decision
+DEC-0137). `ReadOnly=1` locks the computer read-only; a value EIP doesn't know, or can't read, refuses to start.
 
-- **The person approves each change, from any client** (EIP decision DEC-0135, branch `eip/addin-approval`). Unless the
+- **The person approves each change, from any client** (EIP decision DEC-0135, on branch `eip/machine-policy`). Unless the
   policy makes Navisworks read-only, the plug-in checks every write command before passing it to Navisworks, on the
   connection's own thread (`src/shared/Security/EipChangeGate.cs`):
   - EIP's three changes (`hide_items`, `unhide_all`, `save_viewpoint`) are asked of the person through the EIP Tools
@@ -54,16 +55,19 @@ The plug-ins build against the `Speckle.Navisworks.API` NuGet package (no Navisw
 ```powershell
 dotnet publish src/server/Bimwright.Nwd.Server.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o out/server
 dotnet build src/plugin-navis27/Bimwright.Nwd.Plugin.Navis27.csproj -c Release
-python -I eip/make_eip_package.py out/server out/nwd-mcp-2.5.2-eip.zip 2027=src/plugin-navis27/bin/Release/net48
+python -I eip/make_eip_package.py out/server out/nwd-mcp-2.5.10-eip.zip 2027=src/plugin-navis27/bin/Release/net48
 ```
 
-The EIP package carries every year, 2022–2027 (nwd-mcp 2.5.5 on EIP's dev server): build each `plugin-navisNN` project the
+The EIP package carries every year, 2022–2027: build each `plugin-navisNN` project the
 same way and pass one `<year>=<plugin output>` pair per year. Each year's DLLs go to `Contents/<year>/`, with one NAVMAN
 block per year (`Nw19`–`Nw24`). Only 2027 has run live in Navisworks; upstream has run 2025.
 
 The package:
-- `eip-mcp.json` starts `server/Bimwright.Nwd.Server.exe` over stdio, with `BIMWRIGHT_NWD_NO_UPDATE_CHECK=1` and
-  `BIMWRIGHT_NWD_READ_ONLY=1`, and `readOnly.machinePolicy` on the key above;
+- `eip-mcp.json` starts `server/Bimwright.Nwd.Server.exe` over stdio, with `BIMWRIGHT_NWD_NO_UPDATE_CHECK=1`,
+  `readOnly.machinePolicy` on the key above, and an `act` section (schema 2): `"approval": "addin"`, no dry run
+  (`"dryRunArgument": null`), and every tool classed read, act or never. It sets no read-only variable: that would
+  make EIP's launcher start it read-only and the act section would never apply;
+- the script's `VERSION` is the package's EIP version, which the bundle carries as its AppVersion;
 - `addin/EIP.NwdMcp.bundle` is a plain bundle, with no `eip-plugin.json`: Navisworks has no EIP loader, so EIP places
   it in ApplicationPlugins and its launcher is the licence gate;
 - LICENSE and NOTICE travel with both halves.
