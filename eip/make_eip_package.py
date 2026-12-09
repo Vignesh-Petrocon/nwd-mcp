@@ -6,7 +6,7 @@ Usage: python -I eip/make_eip_package.py <server-publish-dir> <out.zip> <year>=<
 import hashlib, json, os, sys, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "2.5.10"  # EIP's version of the package: the bundle's AppVersion, the same as the version uploaded to EIP
+VERSION = "2.5.11"  # EIP's version of the package: the bundle's AppVersion, the same as the version uploaded to EIP
 SERIES = {2022: 19, 2023: 20, 2024: 21, 2025: 22, 2026: 23, 2027: 24}  # Navisworks Nw series by year
 
 server_dir, out = sys.argv[1], sys.argv[2]
@@ -53,7 +53,7 @@ blocks = "\n".join(
     <ComponentEntry AppName="EIP.NwdMcp.Plugin.Navis{y % 100}" AppType="ManagedPlugin" ModuleName="./Contents/{y}/EIP.NwdMcp.Plugin.Navis{y % 100}.dll" />
   </Components>""" for y in sorted(years))
 contents = f"""<?xml version="1.0" encoding="utf-8"?>
-<ApplicationPackage SchemaVersion="1.0" AppVersion="{VERSION}" AutodeskProduct="Navisworks" Name="EIP.NwdMcp" Description="nwd-mcp gateway plugin for Autodesk Navisworks Manage (EIP fork, read-only machine policy)" ProductCode="{{4E1D7C2A-8B3F-4A6E-9C5D-2F7B0E8A1D34}}" UpgradeCode="{{7A2C9E4B-1D6F-4B8A-A3E5-6C0D9F2B7E18}}">
+<ApplicationPackage SchemaVersion="1.0" AppVersion="{VERSION}" AutodeskProduct="Navisworks" Name="EIP.NwdMcp" Description="nwd-mcp gateway plugin for Autodesk Navisworks Manage (EIP fork: machine policy, and each change approved through EIP)" ProductCode="{{4E1D7C2A-8B3F-4A6E-9C5D-2F7B0E8A1D34}}" UpgradeCode="{{7A2C9E4B-1D6F-4B8A-A3E5-6C0D9F2B7E18}}">
   <CompanyDetails Name="Bimwright" />
 {blocks}
 </ApplicationPackage>

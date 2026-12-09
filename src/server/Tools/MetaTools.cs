@@ -34,7 +34,7 @@ public sealed class MetaTools
         => _client.CurrentTargetState().ToString(Formatting.None);
 
     [McpServerTool(Name = "nwd_report_task_result", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false),
-     Description("Report an agent task's final outcome to the user: a summary card on the Navisworks toast and a report saved under %LOCALAPPDATA%\\Bimwright\\nwd-mcp\\reports (read back with nwd_get_report_history). " +
+     Description("Report an agent task's final outcome to the user: a summary card on the Navisworks toast and a report saved under %LOCALAPPDATA%\\Bimwright\\nwd-mcp-eip\\reports (read back with nwd_get_report_history). " +
                  "Call once after verifying the whole requested job, when it changed a document or found something the user should check (clashes, missing properties); never after each tool, merely because tools went idle, or for a chat-only answer. Responses of document writes carry _report until you do. " +
                  "task_id must be unique per agent/job (1-80 chars; resending it from this session replaces that report); outcome is completed, failed or cancelled; summary is a truthful single-line result (1-120 chars); body is optional Markdown detail, max 32 KiB UTF-8. " +
                  "The report records the write tools this session ran since the last report. Saved even when Navisworks is not reachable (toast_shown=false). Agent-reported, not independently verified. Does not change the document.")]
@@ -84,7 +84,7 @@ public sealed class MetaTools
     }
 
     [McpServerTool(Name = "nwd_get_report_history", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false),
-     Description("Read saved agent reports (nwd_report_task_result) from %LOCALAPPDATA%\\Bimwright\\nwd-mcp\\reports, newest first. Without report_id: a page of summaries (offset >= 0, limit 1-50, default 10) and the total. " +
+     Description("Read saved agent reports (nwd_report_task_result) from %LOCALAPPDATA%\\Bimwright\\nwd-mcp-eip\\reports, newest first. Without report_id: a page of summaries (offset >= 0, limit 1-50, default 10) and the total. " +
                  "With report_id (32 hex characters): that report in full, with its body and the write tools recorded since the report before it. Read-only local data; no Navisworks connection required. Example: nwd_get_report_history(limit=5).")]
     public string GetReportHistory(string? report_id = null, int offset = 0, int limit = 10)
     {
