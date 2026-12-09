@@ -112,8 +112,9 @@ public sealed class EipChangeGate
             go.Refusal = new NwdError
             {
                 Code = "EIP_UNAVAILABLE",
-                Message = $"{name} didn't run: a change needs the EIP Tools Store (1.11.0 or later) running and signed in on {_computer}, " +
-                          "to check the licence and ask the person. Nothing ran. You can still read the model.",
+                // eip-platform DEC-0139: only the installed Tools Store can approve, so a portable copy, or the console agent, isn't enough.
+                Message = $"{name} didn't run: a change needs the EIP Tools Store (1.11.0 or later), installed with its Setup, running and signed in on {_computer}, " +
+                          "to check the licence and ask the person. A portable copy can't approve changes. Nothing ran. You can still read the model.",
             };
             return go;
         }

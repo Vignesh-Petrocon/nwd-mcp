@@ -115,13 +115,14 @@ public sealed class EipChangeGateTests
     [InlineData("""{"ok":true,"approval":"denied","checked":true}""", "APPROVAL_DENIED")]
     [InlineData("""{"ok":true,"approval":"refused","reason":"Your organisation lets AI apps only read through this tool.","checked":true}""", "EIP_NOT_ALLOWED")]
     [InlineData("""{"ok":true,"approval":"approved"}""", "EIP_UNAVAILABLE")] // an older Tools Store, which didn't check the licence
-    [InlineData("""{"ok":false,"error":"This EIP Tools Store can't ask for approvals. Update it."}""", "EIP_UNAVAILABLE")]
+    [InlineData("""{"ok":false,"error":"This EIP agent can't ask for approvals: changes need the EIP Tools Store, running and signed in."}""", "EIP_UNAVAILABLE")]
     [InlineData(null, "EIP_UNAVAILABLE")] // no Tools Store, or not EIP's
     [InlineData("not json", "EIP_UNAVAILABLE")]
     public void AnythingButAnApprovalFromAToolsStoreThatChecked_RefusesTheChange(string? answer, string code)
     {
         var outcome = Gate(new FakeBroker { Answer = answer }).Check(Hide, Ids("a"), "claude-ai", "Dummy01.nwd");
         Assert.Equal(code, outcome.Refusal!.Code);
+        if (code == "EIP_UNAVAILABLE") Assert.Contains("A portable copy can't approve changes", outcome.Refusal.Message); // DEC-0139
         Assert.False(outcome.Approved);
     }
 
