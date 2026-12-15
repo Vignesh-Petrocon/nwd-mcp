@@ -6,7 +6,7 @@ Usage: python -I eip/make_eip_package.py <server-publish-dir> <out.zip> <year>=<
 import hashlib, json, os, sys, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = "2.5.11"  # EIP's version of the package: the bundle's AppVersion, the same as the version uploaded to EIP
+VERSION = "2.5.12"  # EIP's version of the package: the bundle's AppVersion, the same as the version uploaded to EIP
 SERIES = {2022: 19, 2023: 20, 2024: 21, 2025: 22, 2026: 23, 2027: 24}  # Navisworks Nw series by year
 
 server_dir, out = sys.argv[1], sys.argv[2]
@@ -27,6 +27,7 @@ READ = [  # exactly what this fork's read-only mode keeps: the tools annotated R
     "nwd_health_check", "nwd_list_available_targets", "nwd_list_bake_suggestions", "nwd_list_baked_tools",
     "nwd_list_recent_files", "nwd_list_sets", "nwd_list_viewpoints", "nwd_report_task_result",
     "nwd_select_items_by_search", "nwd_switch_target",
+    "nwd_list_clash_tests", "nwd_get_clash_results",  # Clash Detective, read-only: never runs a test
 ]
 ACT = ["nwd_hide_items", "nwd_unhide_all", "nwd_save_viewpoint"]  # changes to the open model, each one approved
 NEVER = ["nwd_open_file", "nwd_import_model", "nwd_send_code", "nwd_run_baked_tool",

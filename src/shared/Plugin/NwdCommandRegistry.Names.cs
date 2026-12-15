@@ -32,6 +32,8 @@ public static partial class NwdCommandRegistry
         "send_code",
         "run_baked_tool",
         "apply_bake",
-        "report_task_result"
+        "report_task_result",
+        "list_clash_tests",
+        "get_clash_results"
     };
 }

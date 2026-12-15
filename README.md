@@ -10,7 +10,7 @@
   <a href="https://github.com/bimwright/nwd-mcp/actions/workflows/build.yml"><img src="https://github.com/bimwright/nwd-mcp/actions/workflows/build.yml/badge.svg" alt="build" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="license" /></a>
   <a href="#capabilities--architecture"><img src="https://img.shields.io/badge/Navisworks-2022--2027-2D9B9B" alt="Navisworks 2022-2027" /></a>
-  <a href="#tool-surface"><img src="https://img.shields.io/badge/MCP-35%20tools-6C47FF" alt="MCP tools" /></a>
+  <a href="#tool-surface"><img src="https://img.shields.io/badge/MCP-37%20tools-6C47FF" alt="MCP tools" /></a>
 </p>
 
 <p align="center">
@@ -79,7 +79,7 @@ Useful flags after wiring: `--read-only` / `BIMWRIGHT_NWD_READ_ONLY=1`.
 
 ## Tool Surface
 
-A default launch registers every toolset: **35 tools**. `--read-only` leaves **25**. Every tool uses the `nwd_*` prefix.
+A default launch registers every toolset: **37 tools**. `--read-only` leaves **27**. Every tool uses the `nwd_*` prefix.
 
 ### 1. Target/Meta Tools (5)
 * `nwd_list_available_targets` — List all active discovered Navisworks sessions.
@@ -113,20 +113,24 @@ A default launch registers every toolset: **35 tools**. `--read-only` leaves **2
 * `nwd_get_selection_set_items` — Retrieve elements inside a set.
 * `nwd_execute_search_set` *(Mixed)* — Execute a search set; optionally select matches.
 
-### 6. Viewpoint/Navigation Tools (4)
+### 6. Clash Detective Tools (2)
+* `nwd_list_clash_tests` — List Clash Detective tests: freshness (up to date, out of date, partial, never run), last run, type, tolerance, selections A/B and result counts by status. Says so when the model has no tests. Read-only: never runs, compacts or resets a test.
+* `nwd_get_clash_results` — Page through one test's clashes (status, distance, grid and level, point, both items with their tree path and id), counts by status first; filter by status or by item name. Read-only: never runs a test or changes a status.
+
+### 7. Viewpoint/Navigation Tools (4)
 * `nwd_list_viewpoints` — Enumerate saved viewpoints and folders.
 * `nwd_get_current_viewpoint` — Retrieve current camera and view state.
 * `nwd_goto_viewpoint` *(Write)* — Navigate the viewport camera to a saved viewpoint.
 * `nwd_save_viewpoint` *(Write)* — Save the active view as a named viewpoint.
 
-### 7. Visibility Tools (2)
+### 8. Visibility Tools (2)
 * `nwd_hide_items` *(Write)* — Hide/show specified elements.
 * `nwd_unhide_all` *(Write)* — Reset all hidden elements to visible.
 
-### 8. Escape Hatch Scripting (1)
+### 9. Escape Hatch Scripting (1)
 * `nwd_send_code` *(Write)* — Run a C# script on the Navisworks UI thread with `doc` as the active document. Returns the last expression as `result` and Console output as `stdout`; Navisworks waits while it runs.
 
-### 9. ToolBaker Governed Tools (6)
+### 10. ToolBaker Governed Tools (6)
 * `nwd_list_baked_tools` — List all verified compiled reusable tools.
 * `nwd_run_baked_tool` *(Write)* — Run an accepted baked tool by name with parameters.
 * `nwd_list_bake_suggestions` — List adaptive workflow suggestions.
@@ -154,7 +158,7 @@ After restarting Navisworks and reconnecting the MCP client, compare `initialize
 Strict read-only mode can be enforced via the `--read-only` flag or the `BIMWRIGHT_NWD_READ_ONLY=1` environment variable.
 - Only tools annotated read-only register. Three transient UI tools stay: `nwd_goto_viewpoint`, `nwd_clear_selection` and `nwd_select_items_by_search` (they change the view or selection, not the model). `nwd_switch_target` and every write are removed; pin the target at startup with `--target pid:<n>`.
 - `nwd_execute_search_set(select=true)` still selects the matches: like the transient UI tools above, it changes the selection, not the model.
-- The total read-only tool surface is exactly **25 tools**. `nwd_list_recent_files` stays; `nwd_open_file` and `nwd_import_model` do not.
+- The total read-only tool surface is exactly **27 tools**. `nwd_list_recent_files` stays; `nwd_open_file` and `nwd_import_model` do not.
 
 ### Tool-call record
 Call logging is **off by default**. `--enable-call-log` records every MCP tool call, including local tools and failures, in `%LOCALAPPDATA%\Bimwright\nwd-mcp\nwd-mcp-calls.jsonl`; forwarded commands also record native outcomes in `mcp-calls.jsonl` in the same directory. `--disable-call-log` prevents creation or appending of both logs for this gateway. The MCPB `call_log` checkbox defaults to false and passes these same flags.
@@ -199,6 +203,8 @@ Claude Code's auto mode checks each MCP call with a classifier. To skip that che
       "mcp__nwd-mcp__nwd_list_sets",
       "mcp__nwd-mcp__nwd_get_selection_set_items",
       "mcp__nwd-mcp__nwd_execute_search_set",
+      "mcp__nwd-mcp__nwd_list_clash_tests",
+      "mcp__nwd-mcp__nwd_get_clash_results",
       "mcp__nwd-mcp__nwd_list_viewpoints",
       "mcp__nwd-mcp__nwd_get_current_viewpoint",
       "mcp__nwd-mcp__nwd_goto_viewpoint",

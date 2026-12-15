@@ -39,6 +39,8 @@ public static partial class NwdCommandRegistry
         Add(new RunBakedToolHandler());
         Add(new ApplyBakeHandler());
         Add(new ReportTaskResultHandler());
+        Add(new ListClashTestsHandler());
+        Add(new GetClashResultsHandler());
 
         return dict;
     }

@@ -43,7 +43,7 @@ public sealed class McpProtocolSmokeTests
         Assert.NotNull(responses[0]["result"]?["capabilities"]?["tools"]);
         Assert.Equal("nwd-mcp", (string?)responses[0]["result"]?["serverInfo"]?["name"]);
         var tools = Assert.IsAssignableFrom<JArray>(responses[1]["result"]?["tools"]);
-        Assert.Equal(35, tools.Count);
+        Assert.Equal(37, tools.Count);
         Assert.Contains(tools, t => (string?)t["name"] == "nwd_list_available_targets");
     }
 
@@ -55,7 +55,7 @@ public sealed class McpProtocolSmokeTests
     {
         var responses = await RunProtocolHandshake(checkHealth: true, readOnly: readOnly, explicitArgument: explicitArgument);
         var tools = (JArray)responses[1]["result"]!["tools"]!;
-        Assert.Equal(readOnly ? 26 : 35, tools.Count); // EIP fork: read-only keeps nwd_switch_target
+        Assert.Equal(readOnly ? 28 : 37, tools.Count); // EIP fork: read-only keeps nwd_switch_target
         var health = Assert.Single(tools, tool => (string?)tool["name"] == "nwd_health_check");
         Assert.Equal("boolean", (string?)health["inputSchema"]?["properties"]?["check_updates"]?["type"]);
         Assert.DoesNotContain("check_updates", health["inputSchema"]?["required"]?.Values<string>() ?? Array.Empty<string>());
@@ -110,8 +110,8 @@ public sealed class McpProtocolSmokeTests
 
     // TOOL-ALWAYSLOAD, INSTR-MAX-2KB, INSTR-SAFETY-BLOCK: verify bare default and --disable-send-code launches too.
     [Theory]
-    [InlineData(false, 35)]
-    [InlineData(true, 34)]
+    [InlineData(false, 37)]
+    [InlineData(true, 36)]
     public async Task Default_and_disable_send_code_launches_publish_alwaysLoad_and_bounded_instructions(
         bool disableSendCode, int expectedCount)
     {

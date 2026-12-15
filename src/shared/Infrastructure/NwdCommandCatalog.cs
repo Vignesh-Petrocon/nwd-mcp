@@ -36,6 +36,8 @@ public static class NwdCommandCatalog
         new NwdCommandInfo("run_baked_tool", false),
         new NwdCommandInfo("apply_bake", false),
         new NwdCommandInfo("report_task_result", true),
+        new NwdCommandInfo("list_clash_tests", true),     // Clash Detective, read-only: never runs a test
+        new NwdCommandInfo("get_clash_results", true),
     };
 
     // Commands the plug-in runs on the transport thread: send_code compiles there (its script still runs on the UI

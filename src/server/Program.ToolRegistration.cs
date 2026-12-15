@@ -30,6 +30,7 @@ internal static partial class Program
         ("selection", typeof(SelectionTools), static (mcp, _) => mcp.WithTools<SelectionTools>()),
         ("selection_write", typeof(SelectionWriteTools), static (mcp, _) => mcp.WithTools<SelectionWriteTools>()),
         ("sets", typeof(SetsTools), static (mcp, _) => mcp.WithTools<SetsTools>()),
+        ("clash", typeof(ClashTools), static (mcp, _) => mcp.WithTools<ClashTools>()),
         ("view", typeof(ViewTools), static (mcp, _) => mcp.WithTools<ViewTools>()),
         ("view_write", typeof(ViewWriteTools), static (mcp, _) => mcp.WithTools<ViewWriteTools>()),
         ("visibility", typeof(VisibilityWriteTools), static (mcp, _) => mcp.WithTools<VisibilityWriteTools>()),
