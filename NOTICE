@@ -29,4 +29,11 @@ from any client, through the EIP Tools Store:
 - src/shared/Transport/TcpTransportServer.cs: each command is checked before it is passed to Navisworks;
 - eip/make_eip_package.py, eip/README.md: "approval": "addin". Tests: EipChangeGateTests, EipTestDefaults (new).
 
+Modified by Petrocon (2026-12-15, EIP decision DEC-0154 follow-up), so EIP's assistant can answer "is there any clash?":
+- src/server/Tools/ClashTools.cs, src/shared/Handlers/ClashReader.cs, ListClashTestsHandler.cs, GetClashResultsHandler.cs,
+  src/shared/Infrastructure/ClashReport.cs (new): read-only Clash Detective tools nwd_list_clash_tests and
+  nwd_get_clash_results (a "clash" toolset); they never run, compact or reset a test or change a status;
+- the command catalog and registry, the toolset filter, the tool counts (37; 28 read-only) and docs;
+  eip/make_eip_package.py: both in READ, package 2.5.12. Tests: ClashToolsTests (new), and the tool lists.
+
 Autodesk and Navisworks are trademarks of Autodesk, Inc. This project is not affiliated with Autodesk, Inc.

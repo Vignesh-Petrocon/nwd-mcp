@@ -39,6 +39,13 @@ DEC-0137). `ReadOnly=1` locks the computer read-only; a value EIP doesn't know, 
   instance, and with two Navisworks open every call returned AMBIGUOUS_TARGET. The fork keeps `nwd_switch_target` under
   read-only (`Program.ReadOnlySelectionTools`): it changes only which Navisworks the server reads, never a model, and
   its `verify=true` is one health check. Its answer says `"read_only": true` instead of asking to verify before writes.
+- **Read-only Clash Detective tools** (eip-platform DEC-0154 follow-up). `nwd_list_clash_tests` and
+  `nwd_get_clash_results` (`src/server/Tools/ClashTools.cs`, `src/shared/Handlers/ClashReader.cs`, shaped by the
+  API-free `src/shared/Infrastructure/ClashReport.cs`) let EIP's assistant answer "is there any clash?". They read only
+  getters of `DocumentClash.TestsData`: no `Tests*` method (each one edits, runs, compacts or resets tests), no
+  transaction. A stale or never-run test is reported, never run. Both are annotated read-only, are commands the plug-in
+  marks read-only (so `ReadOnly=1` and the change gate pass them), and are in the package's `READ` list. Answers are
+  small for a pay-per-token model: counts first, pages of 10 (at most 50) cut at 5,000 characters of rows.
 - **Its own identity**, so it can sit beside bimwright's own nwd-mcp on the same computer (`src/shared/EipIdentity.cs`):
   - the bundle is `EIP.NwdMcp.bundle`, with its own ProductCode and UpgradeCode;
   - the plug-in assemblies are `EIP.NwdMcp.Plugin.NavisNN`. With the same names as bimwright's, .NET Framework would
@@ -55,7 +62,7 @@ The plug-ins build against the `Speckle.Navisworks.API` NuGet package (no Navisw
 ```powershell
 dotnet publish src/server/Bimwright.Nwd.Server.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o out/server
 dotnet build src/plugin-navis27/Bimwright.Nwd.Plugin.Navis27.csproj -c Release
-python -I eip/make_eip_package.py out/server out/nwd-mcp-2.5.10-eip.zip 2027=src/plugin-navis27/bin/Release/net48
+python -I eip/make_eip_package.py out/server out/nwd-mcp-2.5.12-eip.zip 2027=src/plugin-navis27/bin/Release/net48
 ```
 
 The EIP package carries every year, 2022–2027: build each `plugin-navisNN` project the

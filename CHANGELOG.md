@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased (EIP fork, package 2.5.12)
+
+### Added
+- Read-only Clash Detective tools, in a new `clash` toolset that is on by default and kept under `--read-only`. `nwd_list_clash_tests` lists each test with its freshness (`up_to_date`, `out_of_date`, `partial`, `never_run`), last run, type, tolerance, selections A and B, and result counts by status, after a summary of every test; it says so when the model has no clash tests. `nwd_get_clash_results` returns one test's counts by status and then a page of clashes (status, distance, group, nearest grid intersection and level, clash point, both items with a short tree path and item id), filtered by `status` (or `open` = new + active) and `itemContains` (either item's name, an ancestor or the model file). Pages default to 10 rows, cap at 50, and stop early at a 5,000-character row budget with `next_offset`, so an answer fits an 8,000-character read. Both tools only read what Clash Detective saved in the model: they never run, compact or reset a test, never change a status and never write to the document; an out-of-date or never-run test carries a note saying so. A default launch now lists 37 tools.
+
 ## v2.5.2 - 2026-11-26
 
 This release begins an ongoing MCP gateway upgrade focused on cleaner server instructions, tool discovery, and client compatibility.

@@ -10,7 +10,7 @@
   <a href="https://github.com/bimwright/nwd-mcp/actions/workflows/build.yml"><img src="https://github.com/bimwright/nwd-mcp/actions/workflows/build.yml/badge.svg" alt="build" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="license" /></a>
   <a href="#tính-năng--kiến-trúc"><img src="https://img.shields.io/badge/Navisworks-2022--2027-2D9B9B" alt="Navisworks 2022-2027" /></a>
-  <a href="#danh-sách-công-cụ-tool-surface"><img src="https://img.shields.io/badge/MCP-35%20tools-6C47FF" alt="MCP tools" /></a>
+  <a href="#danh-sách-công-cụ-tool-surface"><img src="https://img.shields.io/badge/MCP-37%20tools-6C47FF" alt="MCP tools" /></a>
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@ Cờ: `--read-only` / `BIMWRIGHT_NWD_READ_ONLY=1`.
 
 ## Danh Sách Công Cụ (Tool Surface)
 
-Một lần chạy mặc định đăng ký đủ mọi nhóm: **35 công cụ**. `--read-only` còn **25**. Mỗi công cụ dùng tiền tố `nwd_*`.
+Một lần chạy mặc định đăng ký đủ mọi nhóm: **37 công cụ**. `--read-only` còn **27**. Mỗi công cụ dùng tiền tố `nwd_*`.
 
 ### 1. Công cụ Quản lý / Meta (5)
 * `nwd_list_available_targets` — Liệt kê tất cả các phiên chạy Navisworks đang hoạt động.
@@ -94,20 +94,24 @@ Một lần chạy mặc định đăng ký đủ mọi nhóm: **35 công cụ**
 * `nwd_get_selection_set_items` — Lấy danh sách phần tử thuộc một tập hợp cụ thể.
 * `nwd_execute_search_set` *(Hỗn hợp)* — Thực thi tìm kiếm của một tập hợp tìm kiếm; tùy chọn chọn các phần tử khớp.
 
-### 6. Công cụ Điểm nhìn / Viewpoints (4)
+### 6. Công cụ Clash Detective (2)
+* `nwd_list_clash_tests` — Liệt kê các bài kiểm tra Clash Detective: độ mới, lần chạy cuối, loại, dung sai, lựa chọn A/B và số kết quả theo trạng thái. Báo rõ khi mô hình không có bài kiểm tra nào. Chỉ đọc: không bao giờ chạy, nén hay đặt lại bài kiểm tra.
+* `nwd_get_clash_results` — Xem từng trang các xung đột của một bài kiểm tra (trạng thái, khoảng cách, lưới và cao độ, vị trí, hai phần tử kèm đường dẫn cây và id), số lượng theo trạng thái trước; lọc theo trạng thái hoặc tên phần tử. Chỉ đọc.
+
+### 7. Công cụ Điểm nhìn / Viewpoints (4)
 * `nwd_list_viewpoints` — Liệt kê các điểm nhìn đã lưu và các thư mục tương ứng.
 * `nwd_get_current_viewpoint` — Lấy trạng thái máy ảnh và góc nhìn hiện tại.
 * `nwd_goto_viewpoint` *(Ghi)* — Điều hướng máy ảnh đến một điểm nhìn đã lưu.
 * `nwd_save_viewpoint` *(Ghi)* — Lưu góc nhìn hoạt động thành một điểm nhìn có tên.
 
-### 7. Công cụ Hiển thị / Visibility (2)
+### 8. Công cụ Hiển thị / Visibility (2)
 * `nwd_hide_items` *(Ghi)* — Ẩn/hiển thị các phần tử được chỉ định.
 * `nwd_unhide_all` *(Ghi)* — Khôi phục trạng thái hiển thị của tất cả các phần tử bị ẩn.
 
-### 8. Viết mã Kịch bản / Escape Hatch (1)
+### 9. Viết mã Kịch bản / Escape Hatch (1)
 * `nwd_send_code` *(Ghi)* — Chạy script C# trên UI thread của Navisworks, với `doc` là tài liệu đang mở. Trả biểu thức cuối trong `result` và nội dung Console trong `stdout`; Navisworks chờ trong lúc script chạy.
 
-### 9. Công cụ Đóng gói ToolBaker (6)
+### 10. Công cụ Đóng gói ToolBaker (6)
 * `nwd_list_baked_tools` — Liệt kê danh sách các công cụ tự viết đã được xác thực, biên dịch và đăng ký.
 * `nwd_run_baked_tool` *(Ghi)* — Chạy một công cụ đã đóng gói theo tên kèm theo tham số.
 * `nwd_list_bake_suggestions` — Liệt kê các gợi ý tự động hóa quy trình lặp đi lặp lại.
@@ -135,7 +139,7 @@ Sau restart Navisworks và reconnect client, đối chiếu `initialize.serverIn
 Có thể kích hoạt chế độ chỉ đọc nghiêm ngặt bằng cờ `--read-only` hoặc biến môi trường `BIMWRIGHT_NWD_READ_ONLY=1`.
 - Chỉ đăng ký các công cụ được đánh dấu chỉ đọc. Ba công cụ giao diện tạm thời vẫn còn: `nwd_goto_viewpoint`, `nwd_clear_selection` và `nwd_select_items_by_search` (chỉ đổi khung nhìn hoặc vùng chọn, không đổi mô hình). `nwd_switch_target` và mọi lệnh ghi bị gỡ; ghim target lúc khởi động bằng `--target pid:<n>`.
 - `nwd_execute_search_set(select=true)` vẫn chọn các item tìm được: giống các tool giao diện tạm thời ở trên, nó chỉ đổi selection chứ không đổi model.
-- Tổng số lượng công cụ khả dụng ở chế độ chỉ đọc là đúng **25 công cụ**. `nwd_list_recent_files` vẫn còn; `nwd_open_file` và `nwd_import_model` bị gỡ.
+- Tổng số lượng công cụ khả dụng ở chế độ chỉ đọc là đúng **27 công cụ**. `nwd_list_recent_files` vẫn còn; `nwd_open_file` và `nwd_import_model` bị gỡ.
 
 ### Ghi lệnh (Record)
 Call log **tắt mặc định**. `--enable-call-log` ghi mọi lời gọi MCP, kể cả tool cục bộ và lỗi, vào `%LOCALAPPDATA%\Bimwright\nwd-mcp\nwd-mcp-calls.jsonl`; lệnh chuyển tới plugin còn ghi kết quả native vào `mcp-calls.jsonl` cùng thư mục. `--disable-call-log` ngăn tạo hoặc ghi thêm vào cả hai log cho gateway này. Checkbox MCPB `call_log` mặc định false và truyền hai flag đó.
@@ -172,6 +176,8 @@ Auto mode của Claude Code kiểm tra từng lời gọi MCP bằng classifier.
       "mcp__nwd-mcp__nwd_list_sets",
       "mcp__nwd-mcp__nwd_get_selection_set_items",
       "mcp__nwd-mcp__nwd_execute_search_set",
+      "mcp__nwd-mcp__nwd_list_clash_tests",
+      "mcp__nwd-mcp__nwd_get_clash_results",
       "mcp__nwd-mcp__nwd_list_viewpoints",
       "mcp__nwd-mcp__nwd_get_current_viewpoint",
       "mcp__nwd-mcp__nwd_goto_viewpoint",

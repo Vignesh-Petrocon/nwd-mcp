@@ -8,7 +8,7 @@ public sealed class ToolsetFilterTests
     public void DefaultSurfaceIncludesCode()
     {
         var set = ToolsetFilter.Resolve(new NwdMcpConfig());
-        foreach (var t in new[] { "meta","files","files_write","query","selection","selection_write","sets","view","view_write","visibility","code","toolbaker","toolbaker_write" })
+        foreach (var t in new[] { "meta","files","files_write","query","selection","selection_write","sets","clash","view","view_write","visibility","code","toolbaker","toolbaker_write" })
             Assert.Contains(t, set);
     }
 

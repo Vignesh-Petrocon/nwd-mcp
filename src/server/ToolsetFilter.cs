@@ -8,14 +8,14 @@ public static class ToolsetFilter
 {
     public static readonly string[] KnownToolsets =
     {
-        "meta", "files", "files_write", "query", "selection", "selection_write", "sets",
+        "meta", "files", "files_write", "query", "selection", "selection_write", "sets", "clash",
         "view", "view_write", "visibility", "code", "toolbaker", "toolbaker_write"
     };
 
     // Empty --toolsets means every known toolset. code drops only when send-code is turned off.
     public static readonly string[] DefaultOn =
     {
-        "meta", "files", "files_write", "query", "selection", "selection_write", "sets",
+        "meta", "files", "files_write", "query", "selection", "selection_write", "sets", "clash",
         "view", "view_write", "visibility", "code", "toolbaker", "toolbaker_write"
     };
 

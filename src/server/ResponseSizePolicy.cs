@@ -57,6 +57,8 @@ public static class ResponseSizePolicy
             ["nwd_get_selection_set_items"] = "Retry with a smaller selection or search set (set_id).",
             ["nwd_execute_search_set"] = "Retry with a narrower search set (set_id) or select=false.",
             ["nwd_list_viewpoints"] = "Retry after narrowing the saved-viewpoint set.",
+            ["nwd_list_clash_tests"] = "Retry with a smaller max_tests.",
+            ["nwd_get_clash_results"] = "Retry with a smaller limit, a status filter or itemContains.",
             ["nwd_list_recent_files"] = "Retry with a smaller limit.",
             ["nwd_send_code"] = "Return less data from the script; output above the budget auto-spills to a file.",
             ["nwd_run_baked_tool"] = "Use output=file or narrow the baked tool's paramsJson; oversized inline output auto-spills.",

@@ -10,7 +10,7 @@
   <a href="https://github.com/bimwright/nwd-mcp/actions/workflows/build.yml"><img src="https://github.com/bimwright/nwd-mcp/actions/workflows/build.yml/badge.svg" alt="build" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="license" /></a>
   <a href="#能力--架构"><img src="https://img.shields.io/badge/Navisworks-2022--2027-2D9B9B" alt="Navisworks 2022-2027" /></a>
-  <a href="#工具面"><img src="https://img.shields.io/badge/MCP-35%20tools-6C47FF" alt="MCP tools" /></a>
+  <a href="#工具面"><img src="https://img.shields.io/badge/MCP-37%20tools-6C47FF" alt="MCP tools" /></a>
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@ Navisworks 为 MCP 命令显示一张活动卡片。提示默认开启，在最�
 
 ## 工具面
 
-默认启动注册全部 toolset，共 **35 个工具**。`--read-only` 为 **25 个**。每个工具都使用 `nwd_*` 前缀。
+默认启动注册全部 toolset，共 **37 个工具**。`--read-only` 为 **27 个**。每个工具都使用 `nwd_*` 前缀。
 
 ### 1. 目标/元工具（5 个）
 
@@ -100,23 +100,27 @@ Navisworks 为 MCP 命令显示一张活动卡片。提示默认开启，在最�
 * `nwd_get_selection_set_items` —— 获取某个集合内的图元。
 * `nwd_execute_search_set` *(混合)* —— 执行搜索集；可选地选中匹配项。
 
-### 6. 视点/导航工具（4 个）
+### 6. 碰撞检测（Clash Detective）工具（2 个）
+* `nwd_list_clash_tests` —— 列出 Clash Detective 测试：新鲜度、上次运行、类型、公差、选择 A/B 以及按状态统计的结果数。模型没有测试时会明确说明。只读：从不运行、压缩或重置测试。
+* `nwd_get_clash_results` —— 分页读取某个测试的碰撞（状态、距离、轴网与标高、位置、两个构件的树路径和 id），先给出按状态的数量；可按状态或构件名称筛选。只读。
+
+### 7. 视点/导航工具（4 个）
 
 * `nwd_list_viewpoints` —— 枚举已保存的视点与文件夹。
 * `nwd_get_current_viewpoint` —— 获取当前相机与视图状态。
 * `nwd_goto_viewpoint` *(写入)* —— 将视口相机导航到已保存的视点。
 * `nwd_save_viewpoint` *(写入)* —— 将当前视图保存为命名的视点。
 
-### 7. 可见性工具（2 个）
+### 8. 可见性工具（2 个）
 
 * `nwd_hide_items` *(写入)* —— 隐藏/显示指定的图元。
 * `nwd_unhide_all` *(写入)* —— 把所有隐藏的图元恢复为可见。
 
-### 8. 逃生舱脚本（1 个）
+### 9. 逃生舱脚本（1 个）
 
 * `nwd_send_code` *(写入)* —— 在 Navisworks UI 线程上运行 C# 脚本，`doc` 为当前文档。最后一个表达式作为 `result` 返回，控制台输出作为 `stdout` 返回；脚本运行期间 Navisworks 会等待。
 
-### 9. ToolBaker 治理工具（6 个）
+### 10. ToolBaker 治理工具（6 个）
 
 * `nwd_list_baked_tools` —— 列出所有已验证、已编译的可复用工具。
 * `nwd_run_baked_tool` *(写入)* —— 按名称并携带参数运行一个已接受的烘焙工具。
@@ -147,7 +151,7 @@ Navisworks 为 MCP 命令显示一张活动卡片。提示默认开启，在最�
 
 - 只注册标注为只读的工具。临时界面工具 `nwd_goto_viewpoint`、`nwd_clear_selection`、`nwd_select_items_by_search` 保留（它们只改变视图或选择，不改变模型）。`nwd_switch_target` 和所有写入工具会被移除；请在启动时用 `--target pid:<n>` 固定目标。
 - `nwd_execute_search_set(select=true)` 仍会选中匹配项：与上面的临时界面工具一样，它只改变选择集，不改变模型。
-- 只读工具面恰好为 **25 个工具**。`nwd_list_recent_files` 保留；`nwd_open_file` 和 `nwd_import_model` 会被移除。
+- 只读工具面恰好为 **27 个工具**。`nwd_list_recent_files` 保留；`nwd_open_file` 和 `nwd_import_model` 会被移除。
 
 ### 工具调用记录（Record）
 
@@ -185,6 +189,8 @@ Claude Code 的 auto mode 会用分类器检查每次 MCP 调用。若要让只�
       "mcp__nwd-mcp__nwd_list_sets",
       "mcp__nwd-mcp__nwd_get_selection_set_items",
       "mcp__nwd-mcp__nwd_execute_search_set",
+      "mcp__nwd-mcp__nwd_list_clash_tests",
+      "mcp__nwd-mcp__nwd_get_clash_results",
       "mcp__nwd-mcp__nwd_list_viewpoints",
       "mcp__nwd-mcp__nwd_get_current_viewpoint",
       "mcp__nwd-mcp__nwd_goto_viewpoint",

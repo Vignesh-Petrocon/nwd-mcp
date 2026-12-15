@@ -10,7 +10,7 @@
   <a href="https://github.com/bimwright/nwd-mcp/actions/workflows/build.yml"><img src="https://github.com/bimwright/nwd-mcp/actions/workflows/build.yml/badge.svg" alt="build" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" alt="license" /></a>
   <a href="#機能とアーキテクチャ"><img src="https://img.shields.io/badge/Navisworks-2022--2027-2D9B9B" alt="Navisworks 2022-2027" /></a>
-  <a href="#ツールサーフェス"><img src="https://img.shields.io/badge/MCP-35%20tools-6C47FF" alt="MCP tools" /></a>
+  <a href="#ツールサーフェス"><img src="https://img.shields.io/badge/MCP-37%20tools-6C47FF" alt="MCP tools" /></a>
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@ Navisworks は MCP コマンドごとに 1 枚のアクティビティカード�
 
 ## ツールサーフェス
 
-既定の起動ではすべてのツールセットを登録します。**35 のツール** です。`--read-only` では **25** です。すべてのツールは `nwd_*` プレフィックスを使用します。
+既定の起動ではすべてのツールセットを登録します。**37 のツール** です。`--read-only` では **27** です。すべてのツールは `nwd_*` プレフィックスを使用します。
 
 ### 1. ターゲット/メタツール (5)
 * `nwd_list_available_targets` — 検出されたすべてのアクティブな Navisworks セッションを一覧表示します。
@@ -94,20 +94,24 @@ Navisworks は MCP コマンドごとに 1 枚のアクティビティカード�
 * `nwd_get_selection_set_items` — セット内の要素を取得します。
 * `nwd_execute_search_set` *(混合)* — 検索セットを実行します。オプションで一致結果を選択できます。
 
-### 6. ビューポイント/ナビゲーションツール (4)
+### 6. 干渉チェック（Clash Detective）ツール (2)
+* `nwd_list_clash_tests` — Clash Detective のテスト一覧です（鮮度、最終実行、種類、許容値、選択 A/B、ステータス別の結果数）。テストがなければそう伝えます。読み取り専用で、テストを実行・圧縮・リセットしません。
+* `nwd_get_clash_results` — 1 つのテストの干渉結果をページ単位で返します（ステータス、距離、グリッドとレベル、位置、2 つの要素のツリーパスと ID）。先にステータス別の件数を示し、ステータスや要素名で絞り込めます。読み取り専用です。
+
+### 7. ビューポイント/ナビゲーションツール (4)
 * `nwd_list_viewpoints` — 保存済みビューポイントとフォルダを列挙します。
 * `nwd_get_current_viewpoint` — 現在のカメラとビューの状態を取得します。
 * `nwd_goto_viewpoint` *(書き込み)* — ビューポートカメラを保存済みビューポイントに移動します。
 * `nwd_save_viewpoint` *(書き込み)* — アクティブビューを名前付きビューポイントとして保存します。
 
-### 7. 可視性ツール (2)
+### 8. 可視性ツール (2)
 * `nwd_hide_items` *(書き込み)* — 指定された要素を表示/非表示にします。
 * `nwd_unhide_all` *(書き込み)* — 非表示の全要素を表示状態にリセットします。
 
-### 8. エスケープハッチスクリプティング (1)
+### 9. エスケープハッチスクリプティング (1)
 * `nwd_send_code` *(書き込み)* — Navisworks の UI スレッドで C# スクリプトを実行します（`doc` はアクティブなドキュメント）。最後の式を `result`、コンソール出力を `stdout` として返します。実行中 Navisworks は待機します。
 
-### 9. ToolBaker 管理ツール (6)
+### 10. ToolBaker 管理ツール (6)
 * `nwd_list_baked_tools` — 検証済みのコンパイル済み再利用可能ツールをすべて一覧表示します。
 * `nwd_run_baked_tool` *(書き込み)* — 許可されたベイクドツールを名前とパラメータで実行します。
 * `nwd_list_bake_suggestions` — 適応型ワークフロー提案を一覧表示します。
@@ -135,7 +139,7 @@ Navisworks再起動とクライアント再接続後、**同じ接続**の新し
 `--read-only` フラグまたは `BIMWRIGHT_NWD_READ_ONLY=1` 環境変数により、厳格な読み取り専用モードを適用できます。
 - 読み取り専用と宣言されたツールだけが登録されます。一時的な UI ツール `nwd_goto_viewpoint`、`nwd_clear_selection`、`nwd_select_items_by_search` は残ります（モデルではなく表示や選択だけを変えます）。`nwd_switch_target` とすべての書き込みツールは外れます。ターゲットは起動時に `--target pid:<n>` で固定してください。
 - `nwd_execute_search_set(select=true)` は引き続き一致した項目を選択します。上記の一時的な UI ツールと同じく、変わるのは選択だけでモデルは変わりません。
-- 読み取り専用モードのツールサーフェスは正確に **25 ツール** です。`nwd_list_recent_files` は残り、`nwd_open_file` と `nwd_import_model` は外れます。
+- 読み取り専用モードのツールサーフェスは正確に **27 ツール** です。`nwd_list_recent_files` は残り、`nwd_open_file` と `nwd_import_model` は外れます。
 
 ### ツール呼び出しの記録（Record）
 呼び出しログは**既定でオフ**です。`--enable-call-log` はローカルツールと失敗を含む全 MCP 呼び出しを `%LOCALAPPDATA%\Bimwright\nwd-mcp\nwd-mcp-calls.jsonl` に記録します。プラグインへ送るコマンドは同じフォルダーの `mcp-calls.jsonl` にもネイティブ結果を記録します。`--disable-call-log` は、このゲートウェイによる両ログの作成と追記を止めます。MCPB の `call_log` は既定で false で、同じフラグを渡します。
@@ -172,6 +176,8 @@ Claude Code の auto mode は MCP 呼び出しごとに分類器でチェック�
       "mcp__nwd-mcp__nwd_list_sets",
       "mcp__nwd-mcp__nwd_get_selection_set_items",
       "mcp__nwd-mcp__nwd_execute_search_set",
+      "mcp__nwd-mcp__nwd_list_clash_tests",
+      "mcp__nwd-mcp__nwd_get_clash_results",
       "mcp__nwd-mcp__nwd_list_viewpoints",
       "mcp__nwd-mcp__nwd_get_current_viewpoint",
       "mcp__nwd-mcp__nwd_goto_viewpoint",

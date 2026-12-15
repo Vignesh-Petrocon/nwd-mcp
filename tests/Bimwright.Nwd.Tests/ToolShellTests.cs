@@ -48,6 +48,9 @@ public sealed class ToolShellTests
         new("nwd_list_sets", "list_sets", p => new SetsTools(p.Client, new ServerState(p.Config)).ListSets(Ct), "{}"),
         new("nwd_get_selection_set_items", "get_selection_set_items", p => new SetsTools(p.Client, new ServerState(p.Config)).GetSelectionSetItems("Clash/Pipes", Ct), """{"set_id":"Clash/Pipes"}"""),
         new("nwd_execute_search_set", "execute_search_set", p => new SetsTools(p.Client, new ServerState(p.Config)).ExecuteSearchSet("Clash/Pipes", true, Ct), """{"set_id":"Clash/Pipes","select":true}"""),
+        // clash (read-only); the server clamps limit and max_tests and lower-cases status before sending
+        new("nwd_list_clash_tests", "list_clash_tests", p => new ClashTools(p.Client).ListClashTests(500, Ct), """{"max_tests":100}"""),
+        new("nwd_get_clash_results", "get_clash_results", p => new ClashTools(p.Client).GetClashResults(" Pipes vs Steel ", "Active", " rack ", -3, 999, Ct), """{"test":"Pipes vs Steel","offset":0,"limit":50,"status":"active","item_contains":"rack"}"""),
         // view / view_write
         new("nwd_list_viewpoints", "list_viewpoints", p => new ViewTools(p.Client).ListViewpoints(Ct), "{}"),
         new("nwd_get_current_viewpoint", "get_current_viewpoint", p => new ViewTools(p.Client).GetCurrentViewpoint(Ct), "{}"),
